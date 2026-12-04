@@ -70,23 +70,18 @@ security headers, version disclosure, email DNS (MX provider, SPF, DMARC, DKIM o
 MTA-STS, TLS-RPT), mail server STARTTLS and its encryption, CAA and DNSSEC. Anything it could not reach
 is listed in the report under "Not checked".
 
-**Automatic delivery (default):** when someone pays on the Razorpay page, the report is built and emailed
-to them without you doing anything:
+**Automatic delivery (default):** every 15 minutes the **Paid report** workflow (`orders.py`) asks Razorpay
+for new ₹999 payments, builds each buyer's report and emails it to them through Brevo. Customer details are
+fetched inside the job and hidden in the public Actions log; nothing is uploaded. Each handled payment gets a
+`qsc_report` note in Razorpay, so it is never sent twice. Problems (no website entered, a website that doesn't
+exist, an error) go to you by email, and the buyer gets a polite "being prepared" message.
 
-1. Razorpay sends a `payment.captured` webhook to `https://<your site>/api/razorpay-webhook`.
-2. The Worker (`src/worker.js`) checks the Razorpay signature and starts the **Paid report** workflow with
-   only the payment ID.
-3. The workflow runs `orders.py`, which reads the buyer's email, website and business name from Razorpay,
-   hides them in the (public) Actions log, builds the PDF and emails it via Brevo. Nothing is uploaded.
-4. You get a copy of each "report sent" notice. If anything is off (no website entered, a website that
-   doesn't exist, an error), the buyer gets a polite "being prepared" email and you get an email with the
-   details and the command to send it yourself. To resend an order: Actions → Paid report → Run workflow
-   → enter the payment ID.
+One-time setup: **[SETUP-ORDERS.md](SETUP-ORDERS.md)** (Razorpay fields and API key, Brevo sender and key,
+five GitHub secrets).
 
-Setup needs these secrets. In Cloudflare (Worker → Settings → Variables and Secrets): `RAZORPAY_WEBHOOK_SECRET`,
-`GITHUB_TOKEN` (fine-grained, this repository only, Contents: read and write). In GitHub (Settings → Secrets
-and variables → Actions): `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `BREVO_API_KEY`, `SENDER_EMAIL`,
-`OWNER_EMAIL`. Payments under ₹500 are ignored (`MIN_AMOUNT_PAISE`).
+Optional, for instant delivery instead of within 15 minutes: point a Razorpay webhook (`payment.captured`) at
+`/api/razorpay-webhook` and give the Worker the `RAZORPAY_WEBHOOK_SECRET` and a `GITHUB_TOKEN`
+(fine-grained, this repository, Contents: read and write). It only nudges the same workflow to run now.
 
 **Manual (fallback):**
 
@@ -164,7 +159,8 @@ and `PRICE` at the top of `quantumcheck.py`.
 | `.github/workflows/quarterly-recheck.yml` | Quarterly re-check of `watchlist.txt`. |
 | `fullreport.py` | The paid full report (three-page PDF). |
 | `orders.py` | Fulfils a paid order: Razorpay lookup, report, email. |
-| `.github/workflows/paid-report.yml` | Runs `orders.py` when the website reports a payment. |
+| `.github/workflows/paid-report.yml` | Runs `orders.py` every 15 minutes to deliver paid reports. |
+| `SETUP-ORDERS.md` | One-time setup for automatic delivery. |
 | `docs/sample-report.pdf` | Sample full report (linked from the website). |
 | `.github/workflows/full-report.yml` | Generate a full report from the Actions tab. |
 | `sample_report.md` | Example free report (CLI). |

@@ -4,7 +4,8 @@ Fulfil a paid order: look up the Razorpay payment, build the full report and
 email it to the buyer. Run by the "Paid report" GitHub Actions workflow, which
 the website's Razorpay webhook starts with just the payment ID.
 
-  python3 orders.py pay_XXXXXXXX
+  python3 orders.py               # check Razorpay for new paid orders (runs every 15 minutes)
+  python3 orders.py pay_XXXXXXXX  # (re)send the report for one payment
 
 Privacy: customer details are fetched here (never passed in the workflow
 trigger) and are registered as GitHub log secrets ("::add-mask::") before
@@ -17,6 +18,7 @@ Environment:
   SENDER_EMAIL                           verified sender address in Brevo
   OWNER_EMAIL                            where failures and order copies go
   MIN_AMOUNT_PAISE                       optional, ignore smaller payments (default 50000)
+  REPORT_PRICE_PAISE                     optional, report price in paise (default 99900)
   RAZORPAY_API, BREVO_API                optional base URLs (tests)
   FULLREPORT_TEST_ARGS                   optional JSON list of extra fullreport args (tests)
 """
@@ -62,10 +64,26 @@ def _req(url, method="GET", headers=None, body=None, timeout=30):
         return r.status, (json.loads(raw) if raw else {})
 
 
-def razorpay(path):
+def razorpay(path, method="GET", body=None):
     base = os.environ.get("RAZORPAY_API", "https://api.razorpay.com/v1")
     tok = base64.b64encode(("%s:%s" % (os.environ["RAZORPAY_KEY_ID"], os.environ["RAZORPAY_KEY_SECRET"])).encode()).decode()
-    return _req(base + path, headers={"authorization": "Basic " + tok})[1]
+    return _req(base + path, method, {"authorization": "Basic " + tok}, body)[1]
+
+
+MARK = "qsc_report"   # note we add to a payment once it has been handled
+
+
+def mark(payment, value):
+    """Record on the Razorpay payment that this order was handled, so it is
+    never processed twice (Razorpay keeps up to 15 notes per payment)."""
+    notes = dict(_notes(payment))
+    notes[MARK] = value
+    try:
+        razorpay("/payments/" + payment["id"], "PATCH", {"notes": notes})
+        return True
+    except Exception:
+        print("Could not mark the payment as handled.", file=sys.stderr)
+        return False
 
 
 def send_email(to, subject, html_body, attachment=None, attachment_name="report.pdf"):
@@ -166,11 +184,15 @@ def owner_alert(subject, text):
         print("Could not email the owner.", file=sys.stderr)
 
 
-def fulfil(payment_id):
+def fulfil(payment_id, force=False):
+    """force=True (manual re-run from the Actions tab) resends even if already handled."""
     if not re.fullmatch(r"pay_[A-Za-z0-9]{6,40}", payment_id or ""):
         print("Invalid payment id.", file=sys.stderr)
         return 2
     payment = razorpay("/payments/" + payment_id)
+    if _notes(payment).get(MARK) and not force:
+        print("Order %s was already handled." % payment_id)
+        return 0
     email, contact = payment.get("email") or "", payment.get("contact") or ""
     mask(email, contact, *[v for v in _notes(payment).values() if isinstance(v, str)])
     order = None
@@ -205,6 +227,7 @@ def fulfil(payment_id):
                            DELAY_EMAIL.format(reason=reason_for_customer, brand=BRAND, ref=ref))
             except Exception:
                 pass
+        mark(payment, "held")
         print("Order held for manual follow-up.", flush=True)
         return 0
 
@@ -225,18 +248,59 @@ def fulfil(payment_id):
                    pdf, "Quantum-Safe-Check-%s.pdf" % re.sub(r"[^A-Za-z0-9.-]", "", domain))
     except Exception:
         return hold("The report was built but emailing it failed:\n" + traceback.format_exc(limit=2))
+    mark(payment, "sent")
     owner_alert("Report sent for order %s" % ref, "Report for %s (%s) was emailed to %s." % (domain, business or "-", email))
     print("Report emailed.", flush=True)
     return 0
 
 
+def is_report_order(p):
+    """A captured payment for the report that hasn't been handled yet."""
+    if p.get("status") != "captured" or _notes(p).get(MARK):
+        return False
+    price = int(os.environ.get("REPORT_PRICE_PAISE", "99900"))
+    notes = _notes(p)
+    has_site_field = any(re.search(r"web|site|domain|url", k, re.I) for k in notes)
+    return int(p.get("amount") or 0) == price or (has_site_field and int(p.get("amount") or 0) >= price // 2)
+
+
+def poll(hours=48):
+    """Find new paid report orders in Razorpay and fulfil each one."""
+    import time
+    since = int(time.time()) - hours * 3600
+    found, skip = [], 0
+    while True:
+        page = razorpay("/payments?from=%d&count=100&skip=%d" % (since, skip))
+        items = page.get("items", [])
+        found += [p for p in items if is_report_order(p)]
+        if len(items) < 100:
+            break
+        skip += 100
+    print("%d new order(s)." % len(found), flush=True)
+    rc = 0
+    for p in found:
+        try:
+            rc |= fulfil(p["id"])
+        except Exception:
+            owner_alert("Order %s failed" % p["id"], traceback.format_exc(limit=4))
+            rc = 1
+    return rc
+
+
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
+    if not argv or argv == [""]:
+        try:
+            return poll()
+        except Exception:
+            owner_alert("Checking for new orders failed", traceback.format_exc(limit=4))
+            print("Checking for new orders failed; owner notified.", file=sys.stderr)
+            return 1
     if len(argv) != 1:
-        print("usage: orders.py pay_XXXX", file=sys.stderr)
+        print("usage: orders.py [pay_XXXX]", file=sys.stderr)
         return 2
     try:
-        return fulfil(argv[0])
+        return fulfil(argv[0], force=True)
     except Exception:
         owner_alert("Order %s failed" % argv[0], traceback.format_exc(limit=4))
         print("Order processing failed; owner notified.", file=sys.stderr)

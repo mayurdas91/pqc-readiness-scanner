@@ -1,40 +1,47 @@
 name: Paid report
 
-# Started by the website when Razorpay reports a captured payment. It receives
-# only the payment ID; orders.py looks up the buyer and website from Razorpay,
-# hides them in this log, builds the PDF and emails it. Nothing is uploaded.
+# Every 15 minutes, orders.py asks Razorpay for new payments for the full
+# report, builds each PDF and emails it to the buyer. Customer details are
+# fetched inside the job and hidden in this (public) log; nothing is uploaded.
+# Each handled payment gets a "qsc_report" note in Razorpay so it is never
+# processed twice. Run it by hand from the Actions tab to check right away,
+# or enter a payment ID to resend one report.
 on:
-  repository_dispatch:
-    types: [paid-report]
+  schedule:
+    - cron: "*/15 * * * *"
   workflow_dispatch:
     inputs:
       payment_id:
-        description: Razorpay payment ID to (re)send, e.g. pay_ABC123
-        required: true
+        description: "Optional: a Razorpay payment ID to resend (leave empty to check for new orders)"
+        required: false
+  repository_dispatch:
+    types: [paid-report]
 
 permissions:
   contents: read
 
 concurrency:
-  group: paid-report-${{ github.event.client_payload.payment_id || inputs.payment_id }}
+  group: paid-orders
   cancel-in-progress: false
 
 jobs:
-  report:
+  orders:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install --quiet cryptography
-      - name: Build and email the report
+      - name: Handle orders
         env:
-          PAYMENT_ID: ${{ github.event.client_payload.payment_id || inputs.payment_id }}
+          PAYMENT_ID: ${{ inputs.payment_id }}
           RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
           RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-        run: python3 orders.py "$PAYMENT_ID"
+        run: |
+          if [ -z "$RAZORPAY_KEY_ID" ]; then echo "Not set up yet (no Razorpay key). Skipping."; exit 0; fi
+          python3 orders.py $( [ -n "$PAYMENT_ID" ] && printf '%s' "$PAYMENT_ID" )
