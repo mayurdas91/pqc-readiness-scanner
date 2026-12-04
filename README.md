@@ -18,34 +18,33 @@ See [sample_report.md](sample_report.md) for what a report looks like.
 | 🔴 Red | TLS 1.2 or older only. Out of date even without quantum computers. |
 | ⚪ Couldn't check | Not reachable from where the check ran. |
 
-## Three ways to use it (all free to host)
+## Two ways to use it (both free)
 
-### 1. Landing page (Cloudflare, free plan)
+### 1. The website (Cloudflare Workers, free plan)
 
-`docs/index.html` is a single static page. Cloudflare's free plan allows commercial use, so it can
-carry the paid-report link. `wrangler.toml` tells Cloudflare to serve the `docs` folder as static
-assets with no build step and no Worker code, and `docs/_headers` adds basic security headers.
+The landing page (`docs/index.html`) has the check built in. A visitor types their address, presses
+**Check my business**, and sees the grade, the explanation and a copyable fix note on the same page.
+Nothing is stored and visitors never leave the site.
 
-To deploy: in the Cloudflare dashboard go to **Workers & Pages → Create → Import a repository**, pick
-this repository and keep the default deploy command (`npx wrangler deploy`). Every push to `main`
-redeploys it, at `https://quantum-safe-check.<your-subdomain>.workers.dev` unless you add your own domain.
+`src/worker.js` answers `POST /api/check`. It opens a plain TCP connection to the site's port 443 with
+Cloudflare's `connect()` API, sends the same hand-built ClientHello as the CLI and reads the server's
+choice. `wrangler.toml` serves `docs/` as static assets and routes `/api/*` to the Worker.
 
-The form on the page opens a pre-filled GitHub issue. That issue triggers the check (below).
+Deploying: in the Cloudflare dashboard, **Workers & Pages → Create → Import a repository**, pick this
+repository and keep the default deploy command (`npx wrangler deploy`). Every push to `main` redeploys.
 
-### 2. Self-serve check via GitHub issues (GitHub Actions)
+Limits of the website check (all shown to the visitor):
 
-`.github/workflows/quantum-check.yml` runs whenever an issue from the **Free quantum-safe check**
-form is opened. It checks the addresses and replies on the issue with the report and fix note.
-The person who opened it can comment `recheck` after fixing things.
+* Workers can't open TCP connections to Cloudflare's own addresses, so a site served through Cloudflare
+  is recognised from DNS and graded Green, because Cloudflare offers `X25519MLKEM768` to every visitor.
+* Workers can't use outgoing port 25, so for email the site only names the provider (from MX records).
+  Use the CLI for mail servers.
+* Certificate details aren't checked on the website; the grade covers TLS version and key exchange.
 
-* Runs on GitHub Actions, which is free for public repositories.
-* The issue body is treated as untrusted: it is passed through an environment variable and every
-  address is validated before anything connects to it.
-* Results are public. Offer the paid report for anyone who wants a private check.
-* GitHub's runners block outgoing port 25, so mail servers usually show "Couldn't check" there.
-  Run the CLI from your own machine for mail checks.
+To try it locally: `npx wrangler dev --var ALLOW_LOCAL:1` (which also allows `localhost:port` targets,
+for testing against `tests/testserver`).
 
-### 3. Command line (you run it for clients)
+### 2. Command line (you run it for clients)
 
 Needs only Python 3.8+. No packages to install.
 
@@ -99,9 +98,8 @@ plan and help getting the fix applied) and a **quarterly re-check**.
 * Add each paying customer's addresses to `watchlist.txt`. The **Quarterly re-check** workflow runs on
   the 1st of January, April, July and October (or by hand from the Actions tab) and opens one issue
   with all results.
-* Before launch, replace the "Ask for the full report" link in `docs/index.html` with your own contact
-  or payment link (for example a Razorpay or Stripe payment page, a Google Form or WhatsApp link),
-  so private requests don't go into public issues.
+* To show the "Get the full report" button on the website, set `PAYMENT_URL` near the bottom of
+  `docs/index.html` to your payment page (for example a Razorpay payment link).
 * Use `--no-upsell` to leave the footer out of reports you send yourself.
 
 ## Files
@@ -110,9 +108,8 @@ plan and help getting the fix applied) and a **quarterly re-check**.
 |---|---|
 | `quantumcheck.py` | The checker and report writer (single file, standard library only). |
 | `docs/index.html` | Landing page (`docs/_headers` adds security headers). |
-| `wrangler.toml` | Cloudflare config (serves `docs/` as static assets, no build). |
-| `.github/ISSUE_TEMPLATE/quantum-check.yml` | The free check request form. |
-| `.github/workflows/quantum-check.yml` | Runs the check on new requests and replies. |
+| `wrangler.toml` | Cloudflare config (Worker + `docs/` as static assets). |
+| `src/worker.js` | The website's checker (`/api/check`), same logic as the CLI. |
 | `.github/workflows/quarterly-recheck.yml` | Quarterly re-check of `watchlist.txt`. |
 | `sample_report.md` | Example report. |
 | `tests/` | Unit tests and local test servers. |

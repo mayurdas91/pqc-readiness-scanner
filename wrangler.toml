@@ -1,7 +1,10 @@
-# Cloudflare Workers config: serve the static landing page in docs/ (no build step, no Worker code).
+# Cloudflare Workers config (free plan): the landing page in docs/ is served as
+# static assets, and src/worker.js answers /api/check.
 name = "quantum-safe-check"
+main = "src/worker.js"
 compatibility_date = "2026-11-01"
 
 [assets]
 directory = "./docs"
-not_found_handling = "404-page"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]

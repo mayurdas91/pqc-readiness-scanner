@@ -568,7 +568,7 @@ def render_markdown(business: str, results, upsell=True) -> str:
                 "**Want it done for you?** The full report ($49) covers every subdomain, your "
                 "email setup and certificates, with a step-by-step plan, and includes help "
                 "getting the fix applied. Quarterly re-checks keep you green as standards "
-                "change. Reply on this page or see the README to get in touch.", ""]
+                "change. Ask us for it when you get in touch.", ""]
     return "\n".join(out)
 
 
