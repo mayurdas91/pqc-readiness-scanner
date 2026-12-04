@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 tests/testserver/testserver
+.wrangler/
+node_modules/
+.dev.vars
