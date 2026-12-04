@@ -95,3 +95,47 @@ class Live(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(shutil.which("go"), "Go not installed")
+class FullReport(unittest.TestCase):
+    """Runs the paid-report checks against a deliberately weak local server."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        binary = os.path.join(cls.tmp, "testserver")
+        subprocess.run(["go", "build", "-o", binary, "."], cwd=os.path.join(HERE, "testserver"), check=True)
+        env = dict(os.environ, GODEBUG="tls10server=1,tlsrsakex=1")
+        cls.ca = os.path.join(cls.tmp, "ca.pem")
+        cls.procs = [
+            subprocess.Popen([binary, "-addr", "127.0.0.1:18546", "-mode", "weak", "-http", "127.0.0.1:18580",
+                              "-cafile", cls.ca], env=env, stderr=subprocess.DEVNULL),
+            subprocess.Popen([binary, "-addr", "127.0.0.1:12525", "-mode", "smtp"], stderr=subprocess.DEVNULL)]
+        time.sleep(1.5)
+
+    @classmethod
+    def tearDownClass(cls):
+        for p in cls.procs:
+            p.kill()
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_findings(self):
+        import fullreport as fr
+        os.environ["SSL_CERT_FILE"] = self.ca
+        try:
+            ctx = fr.Ctx("sharmadental.example", "127.0.0.1", 18546, 18580, 12525, "mx.sharmadental.example",
+                         os.path.join(HERE, "fixtures", "sample_dns.json"), 4.0)
+            fr.run(ctx)
+        finally:
+            os.environ.pop("SSL_CERT_FILE", None)
+        keys = {f["key"] for f in ctx.findings}
+        for k in ("oldtls", "pq", "ciphers", "certexp", "redirect", "hsts", "headers", "disclosure",
+                  "dmarc", "mtasts", "caa", "dnssec", "mailpq"):
+            self.assertIn(k, keys)
+        self.assertNotIn("certtrust", keys)
+        self.assertNotIn("spf", keys)
+        self.assertEqual(ctx.facts["tls_versions"], {"TLS 1.3": True, "TLS 1.2": True, "TLS 1.1": True, "TLS 1.0": True})
+        self.assertEqual(ctx.facts["cert"]["key_bits"], 2048)
+        html = fr.render_html(ctx, "Test Clinic", "REF-1")
+        self.assertIn("Prioritised remediation plan", html)

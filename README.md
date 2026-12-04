@@ -58,6 +58,40 @@ python3 quantumcheck.py example.com --no-upsell > report.md
 
 Exit code: 0 Green, 1 Amber, 2 Red, 3 couldn't check.
 
+## Fulfilling a paid order (the full report)
+
+`fullreport.py` produces the paid report: a three-page PDF with an executive summary and overall grade
+(A to F), quantum readiness (Green/Amber/Red), a findings table with severities, a prioritised fix plan
+with ready-to-paste settings, and a quantum-readiness roadmap. See [docs/sample-report.pdf](docs/sample-report.pdf).
+
+It checks, using only standard, non-intrusive requests: TLS versions and cipher suites, quantum-safe key
+exchange, certificate (trust, hostname, expiry, key type/size, signature), HTTP to HTTPS redirect, HSTS and
+security headers, version disclosure, email DNS (MX provider, SPF, DMARC, DKIM on common selectors,
+MTA-STS, TLS-RPT), mail server STARTTLS and its encryption, CAA and DNSSEC. Anything it could not reach
+is listed in the report under "Not checked".
+
+**Per order:**
+
+1. When a Razorpay payment arrives, note the customer's domain and business name. (Tip: add a required
+   "Website address" field to the Razorpay payment page so customers enter it when paying.)
+2. On your own computer (Python 3.8+ and Chrome or Edge installed, nothing else needed):
+
+   ```bash
+   python3 fullreport.py customerdomain.in --business "Customer Name" --ref pay_ABC123
+   ```
+
+   This writes `customerdomain.in-report.pdf`. Add `--html` to also keep an HTML copy, or `--json` for
+   the raw findings. If no Chrome/Edge is found, it writes an HTML file instead: open it and use
+   Print > Save as PDF. `pip install cryptography` is optional and gives the most detailed certificate data.
+3. Read the PDF once before sending it, then email it to the customer.
+
+Running it from home or office internet also lets it test the mail server on port 25, which most
+cloud services block.
+
+**Without installing anything:** the **Full report (PDF)** workflow in the Actions tab takes a domain and
+produces the PDF as a downloadable artifact. In a public repository those artifacts can be downloaded
+by other GitHub users, so use this only if the repository is private.
+
 ## How detection works, and its limits
 
 Most installed OpenSSL versions (3.0 to 3.4) cannot offer post-quantum key exchange at all, so tools
@@ -92,14 +126,13 @@ If Go 1.24+ is installed, live tests start three local TLS servers from `tests/t
 
 ## Offering paid services
 
-The report footer offers a **$49 full report** (every subdomain, email and certificates, a step-by-step
-plan and help getting the fix applied) and a **quarterly re-check**.
+The website and the free report offer the **full report** (₹999) and a **quarterly re-check**. The price
+and payment link are set in one place each: `PRICE` and `PAYMENT_URL` near the bottom of `docs/index.html`,
+and `PRICE` at the top of `quantumcheck.py`.
 
 * Add each paying customer's addresses to `watchlist.txt`. The **Quarterly re-check** workflow runs on
   the 1st of January, April, July and October (or by hand from the Actions tab) and opens one issue
   with all results.
-* To show the "Get the full report" button on the website, set `PAYMENT_URL` near the bottom of
-  `docs/index.html` to your payment page (for example a Razorpay payment link).
 * Use `--no-upsell` to leave the footer out of reports you send yourself.
 
 ## Files
@@ -111,5 +144,8 @@ plan and help getting the fix applied) and a **quarterly re-check**.
 | `wrangler.toml` | Cloudflare config (Worker + `docs/` as static assets). |
 | `src/worker.js` | The website's checker (`/api/check`), same logic as the CLI. |
 | `.github/workflows/quarterly-recheck.yml` | Quarterly re-check of `watchlist.txt`. |
-| `sample_report.md` | Example report. |
+| `fullreport.py` | The paid full report (three-page PDF). |
+| `docs/sample-report.pdf` | Sample full report (linked from the website). |
+| `.github/workflows/full-report.yml` | Generate a full report from the Actions tab. |
+| `sample_report.md` | Example free report (CLI). |
 | `tests/` | Unit tests and local test servers. |

@@ -135,9 +135,10 @@ which Chrome, Edge, Firefox and Safari already use). Could you please turn it on
   <h2 id="pricing">Need more than the free check?</h2>
   <div class="price">
     <div class="card"><div class="amt">Free</div><p>Grade, explanation and fix note for your website and portal, plus who runs your email.</p></div>
-    <div class="card"><div class="amt">$49</div><p>Full report: every subdomain, email and
-      certificates, a step-by-step plan, and help getting the fix applied with your host.</p>
-      <a class="btn" id="full" href="#pricing" hidden>Get the full report</a><p class="small" id="full-soon">Payment link coming soon.</p></div>
+    <div class="card"><div class="amt"><span class="js-price">₹999</span></div><p>Full security report (3-page PDF)
+      on your website and email: encryption and quantum readiness, certificate, security settings, email
+      spoofing protection, and a prioritised fix plan your IT person can follow. Delivered within 2 working days. <a href="/sample-report.pdf" target="_blank" rel="noopener">See a sample report</a>.</p>
+      <a class="btn" id="full" href="https://rzp.io/rzp/8fCygBq" target="_blank" rel="noopener">Get the full report for <span class="js-price">₹999</span></a></div>
     <div class="card"><div class="amt">Quarterly</div><p>We re-check your addresses every three months
       and tell you if anything changes, so you stay green as standards move.</p></div>
   </div>
@@ -152,11 +153,13 @@ which Chrome, Edge, Firefox and Safari already use). Could you please turn it on
   <footer>Quantum-Safe Check</footer>
 </div>
 <script>
-  // Set this to your payment page (for example a Razorpay payment link) to show the full-report button.
-  var PAYMENT_URL = "";
+  // Price and payment page for the full report: change them here only.
+  var PRICE = "₹999";
+  var PAYMENT_URL = "https://rzp.io/rzp/8fCygBq";
 
   var $ = function (id) { return document.getElementById(id); };
-  if (PAYMENT_URL) { $("full").href = PAYMENT_URL; $("full").hidden = false; $("full-soon").hidden = true; }
+  $("full").href = PAYMENT_URL;
+  Array.prototype.forEach.call(document.querySelectorAll(".js-price"), function (el) { el.textContent = PRICE; });
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -195,6 +198,10 @@ which Chrome, Edge, Firefox and Safari already use). Could you please turn it on
         'It tells them exactly what to change.</p><pre id="note">' + esc(d.fixNote) + '</pre>' +
         '<div class="row"><button type="button" class="secondary" id="copy">Copy message</button></div>';
     }
+    h += '<div class="card" style="margin-top:20px"><b>Want the full picture?</b> The full report checks your certificate, ' +
+      'email spoofing protection, security settings and more, with a prioritised fix plan (3-page PDF). ' +
+      '<div class="row" style="margin-top:10px"><a class="btn" href="' + PAYMENT_URL + '" target="_blank" rel="noopener">Get the full report for ' +
+      PRICE + '</a> <a href="/sample-report.pdf" target="_blank" rel="noopener">See a sample</a></div></div>';
     $("result").innerHTML = h;
     if ($("copy")) $("copy").onclick = function () {
       navigator.clipboard.writeText(d.fixNote).then(function () { $("copy").textContent = "Copied"; });

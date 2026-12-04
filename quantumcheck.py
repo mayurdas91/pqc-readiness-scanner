@@ -33,6 +33,7 @@ import sys
 import urllib.request
 
 VERSION = "2.0.0"
+PRICE = "₹999"  # full report price shown in the free report footer
 
 # --- TLS constants -----------------------------------------------------------
 
@@ -121,10 +122,15 @@ def _key_share_entry(group: int) -> bytes:
     return struct.pack("!H", group) + _u16(data)
 
 
-def build_client_hello(host: str, groups, key_share_groups, tls12_fallback=True) -> bytes:
-    suites = [0x1301, 0x1302, 0x1303]
-    if tls12_fallback:
-        suites += [0xC02B, 0xC02F, 0xC02C, 0xC030, 0xCCA9, 0xCCA8, 0x009C, 0x009D, 0x002F, 0x0035]
+def build_client_hello(host: str, groups, key_share_groups, tls12_fallback=True,
+                       versions=(TLS13, TLS12), suites=None) -> bytes:
+    """versions: what to offer. Only TLS 1.3 uses the supported_versions extension;
+    offering a single older version (e.g. (0x0301,)) sends a classic hello for it."""
+    if suites is None:
+        suites = [0x1301, 0x1302, 0x1303]
+        if tls12_fallback:
+            suites += [0xC02B, 0xC02F, 0xC02C, 0xC030, 0xCCA9, 0xCCA8, 0x009C, 0x009D, 0x002F, 0x0035]
+    suites = list(suites) + [0x00FF] if TLS13 not in versions else list(suites)
     cipher_suites = b"".join(struct.pack("!H", s) for s in suites)
 
     exts = b""
@@ -137,13 +143,15 @@ def build_client_hello(host: str, groups, key_share_groups, tls12_fallback=True)
     exts += _ext(0x000D, _u16(b"".join(struct.pack("!H", s) for s in sigalgs)))  # signature_algorithms
     exts += _ext(0x0010, _u16(_u8(b"http/1.1")))                           # ALPN
     exts += _ext(0x0017, b"")                                              # extended_master_secret
-    exts += _ext(0xFF01, b"\x00")                                          # renegotiation_info
-    exts += _ext(0x002B, _u8(struct.pack("!HH", TLS13, TLS12)))            # supported_versions
-    exts += _ext(0x002D, _u8(b"\x01"))                                     # psk_key_exchange_modes
-    shares = b"".join(_key_share_entry(g) for g in key_share_groups)
-    exts += _ext(0x0033, _u16(shares))                                     # key_share
+    if TLS13 in versions:
+        exts += _ext(0xFF01, b"\x00")                                      # renegotiation_info
+        exts += _ext(0x002B, _u8(b"".join(struct.pack("!H", v) for v in versions)))  # supported_versions
+        exts += _ext(0x002D, _u8(b"\x01"))                                 # psk_key_exchange_modes
+        shares = b"".join(_key_share_entry(g) for g in key_share_groups)
+        exts += _ext(0x0033, _u16(shares))                                 # key_share
+    legacy = TLS12 if TLS13 in versions else max(versions)
 
-    body = (struct.pack("!H", TLS12) + os.urandom(32) + _u8(os.urandom(32))
+    body = (struct.pack("!H", legacy) + os.urandom(32) + _u8(os.urandom(32))
             + _u16(cipher_suites) + _u8(b"\x00") + _u16(exts))
     handshake = b"\x01" + struct.pack("!I", len(body))[1:] + body
     # Split into records of at most 16 KiB (ours is ~1.6 KiB, one record).
@@ -236,13 +244,15 @@ def _smtp_starttls(sock, timeout: float):
         raise ProbeError("mail server refused STARTTLS")
 
 
-def probe(host: str, port: int, groups, key_share_groups, starttls=False, timeout=8.0) -> dict:
-    sock = _open_plain(host, port, timeout)
+def probe(host: str, port: int, groups, key_share_groups, starttls=False, timeout=8.0,
+          connect_host=None, versions=(TLS13, TLS12), suites=None) -> dict:
+    """host is used for SNI; connect_host (default: host) is where we connect."""
+    sock = _open_plain(connect_host or host, port, timeout)
     try:
         sock.settimeout(timeout)
         if starttls:
             _smtp_starttls(sock, timeout)
-        sock.sendall(build_client_hello(host, groups, key_share_groups))
+        sock.sendall(build_client_hello(host, groups, key_share_groups, versions=versions, suites=suites))
         return parse_server_hello(read_server_hello(sock))
     finally:
         try:
@@ -565,9 +575,8 @@ def render_markdown(business: str, results, upsell=True) -> str:
             "", "</details>", ""]
     if upsell:
         out += ["---", "",
-                "**Want it done for you?** The full report ($49) covers every subdomain, your "
-                "email setup and certificates, with a step-by-step plan, and includes help "
-                "getting the fix applied. Quarterly re-checks keep you green as standards "
+                "**Want it done for you?** The full report (" + PRICE + ") is a 3-page "
+                "security review of your website and email with a prioritised fix plan. Quarterly re-checks keep you green as standards "
                 "change. Ask us for it when you get in touch.", ""]
     return "\n".join(out)
 

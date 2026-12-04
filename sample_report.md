@@ -62,4 +62,4 @@ Checked 2026-12-04 06:24 UTC with quantumcheck 2.0.0. The tool offers the same q
 
 ---
 
-**Want it done for you?** The full report ($49) covers every subdomain, your email setup and certificates, with a step-by-step plan, and includes help getting the fix applied. Quarterly re-checks keep you green as standards change. Ask us for it when you get in touch.
+**Want it done for you?** The full report (₹999) is a 3-page security review of your website and email with a prioritised fix plan. Quarterly re-checks keep you green as standards change. Ask us for it when you get in touch.

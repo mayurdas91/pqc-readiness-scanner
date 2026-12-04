@@ -1,0 +1,45 @@
+name: Full report (PDF)
+
+# Generate a paid report without installing anything: Actions tab ->
+# "Full report (PDF)" -> Run workflow -> enter the domain -> download the PDF
+# from the run's "Artifacts" section. The run log and PDF are visible to
+# people with access to this repository's Actions, so keep the repo private
+# if customer reports must stay confidential. Note: GitHub blocks outgoing
+# port 25, so the mail-server TLS check is reported as "not reachable".
+on:
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: Customer domain (e.g. example.com)
+        required: true
+      business:
+        description: Business name for the cover
+        required: false
+      ref:
+        description: Order or reference number (e.g. Razorpay payment ID)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cryptography
+      - name: Generate report
+        env:
+          DOMAIN: ${{ inputs.domain }}
+          BUSINESS: ${{ inputs.business }}
+          REF: ${{ inputs.ref }}
+        run: python3 fullreport.py "$DOMAIN" --business "$BUSINESS" --ref "$REF" --out "$RUNNER_TEMP/report.pdf"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: ${{ runner.temp }}/report.pdf
+          retention-days: 7
