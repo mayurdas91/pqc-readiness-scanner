@@ -124,7 +124,7 @@ which Chrome, Edge, Firefox and Safari already use). Could you please turn it on
       portal and mail server.</p></div>
     <div class="card"><div class="amt">$49</div><p>Full private report: every subdomain, email and
       certificates, a step-by-step plan, and help getting the fix applied with your host.</p>
-      <a class="btn" id="full" href="https://github.com/mayurdas91/pqc-readiness-scanner/issues/new?title=Full%20report%20request">Ask for the full report</a></div>
+      <a class="btn" id="full" href="#pricing">Ask for the full report</a></div>
     <div class="card"><div class="amt">Quarterly</div><p>We re-check your addresses every three months
       and tell you if anything changes, so you stay green as standards move.</p></div>
   </div>
@@ -136,8 +136,7 @@ which Chrome, Edge, Firefox and Safari already use). Could you please turn it on
     unreachable from our free checker because many networks block that connection; the full report checks
     them properly.</p>
 
-  <footer>Open source: <a href="https://github.com/mayurdas91/pqc-readiness-scanner">github.com/mayurdas91/pqc-readiness-scanner</a>.
-  </footer>
+  <footer>Quantum-Safe Check. Free and open source.</footer>
 </div>
 <script>
   var REPO = "https://github.com/mayurdas91/pqc-readiness-scanner";
@@ -162,6 +161,7 @@ which Chrome, Edge, Firefox and Safari already use). Could you please turn it on
     if (document.getElementById("mail").checked) p.set("mail", "Also check the mail server for my website's domain");
     window.location.href = REPO + "/issues/new?" + p.toString();
   });
+  document.getElementById("full").href = REPO + "/issues/new?title=Full%20report%20request";
   document.getElementById("website").addEventListener("input", function () { this.setCustomValidity(""); });
 </script>
 </body>

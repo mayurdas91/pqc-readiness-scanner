@@ -27,7 +27,7 @@ can carry the paid-report link. `wrangler.toml` tells Cloudflare to serve the `d
 build step, and `docs/_headers` adds basic security headers.
 
 To deploy: in the Cloudflare dashboard go to **Workers & Pages → Create → Pages → Connect to Git**,
-pick `mayurdas91/pqc-readiness-scanner`, set **Framework preset: None**, **Build command: empty**,
+pick this repository, set **Framework preset: None**, **Build command: empty**,
 **Build output directory: `docs`**, then **Save and Deploy**. It will be at
 `https://quantum-safe-check.pages.dev` (or whatever project name you choose), and every push to `main`
 redeploys it.
