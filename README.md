@@ -20,10 +20,17 @@ See [sample_report.md](sample_report.md) for what a report looks like.
 
 ## Three ways to use it (all free to host)
 
-### 1. Landing page (GitHub Pages)
+### 1. Landing page (Cloudflare Pages, free plan)
 
-`docs/index.html` is a static page. Turn it on in **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
-It will be at `https://mayurdas91.github.io/pqc-readiness-scanner/`.
+`docs/index.html` is a single static page. Cloudflare Pages' free plan allows commercial use, so it
+can carry the paid-report link. `wrangler.toml` tells Cloudflare to serve the `docs` folder with no
+build step, and `docs/_headers` adds basic security headers.
+
+To deploy: in the Cloudflare dashboard go to **Workers & Pages → Create → Pages → Connect to Git**,
+pick `mayurdas91/pqc-readiness-scanner`, set **Framework preset: None**, **Build command: empty**,
+**Build output directory: `docs`**, then **Save and Deploy**. It will be at
+`https://quantum-safe-check.pages.dev` (or whatever project name you choose), and every push to `main`
+redeploys it.
 
 The form on the page opens a pre-filled GitHub issue. That issue triggers the check (below).
 
@@ -104,7 +111,8 @@ plan and help getting the fix applied) and a **quarterly re-check**.
 | Path | What it is |
 |---|---|
 | `quantumcheck.py` | The checker and report writer (single file, standard library only). |
-| `docs/index.html` | Landing page for GitHub Pages. |
+| `docs/index.html` | Landing page (`docs/_headers` adds security headers). |
+| `wrangler.toml` | Cloudflare Pages config (serves `docs/`, no build). |
 | `.github/ISSUE_TEMPLATE/quantum-check.yml` | The free check request form. |
 | `.github/workflows/quantum-check.yml` | Runs the check on new requests and replies. |
 | `.github/workflows/quarterly-recheck.yml` | Quarterly re-check of `watchlist.txt`. |

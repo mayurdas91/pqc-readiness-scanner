@@ -1,0 +1,4 @@
+# Cloudflare Pages config: serve the static landing page in docs/ (no build step).
+name = "quantum-safe-check"
+pages_build_output_dir = "./docs"
+compatibility_date = "2026-11-01"
