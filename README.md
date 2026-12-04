@@ -20,10 +20,12 @@ See [sample_report.md](sample_report.md) for what a report looks like.
 
 ## Three ways to use it (all free to host)
 
-### 1. Landing page (GitHub Pages)
+### 1. Landing page (Vercel, free Hobby plan)
 
-`docs/index.html` is a static page. Turn it on in **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
-It will be at `https://mayurdas91.github.io/pqc-readiness-scanner/`.
+`docs/index.html` is a single static page; `vercel.json` tells Vercel to serve the `docs` folder with
+no build step. To deploy: go to [vercel.com/new](https://vercel.com/new), import
+`mayurdas91/pqc-readiness-scanner`, leave every setting as it is and press **Deploy**. Every push to
+`main` then redeploys automatically. (It also works on GitHub Pages: Settings → Pages → `main` / `/docs`.)
 
 The form on the page opens a pre-filled GitHub issue. That issue triggers the check (below).
 
@@ -104,7 +106,8 @@ plan and help getting the fix applied) and a **quarterly re-check**.
 | Path | What it is |
 |---|---|
 | `quantumcheck.py` | The checker and report writer (single file, standard library only). |
-| `docs/index.html` | Landing page for GitHub Pages. |
+| `docs/index.html` | Landing page. |
+| `vercel.json` | Vercel hosting config (serves `docs/`, no build). |
 | `.github/ISSUE_TEMPLATE/quantum-check.yml` | The free check request form. |
 | `.github/workflows/quantum-check.yml` | Runs the check on new requests and replies. |
 | `.github/workflows/quarterly-recheck.yml` | Quarterly re-check of `watchlist.txt`. |
