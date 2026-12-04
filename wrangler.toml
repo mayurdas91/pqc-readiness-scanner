@@ -1,4 +1,7 @@
-# Cloudflare Pages config: serve the static landing page in docs/ (no build step).
+# Cloudflare Workers config: serve the static landing page in docs/ (no build step, no Worker code).
 name = "quantum-safe-check"
-pages_build_output_dir = "./docs"
 compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./docs"
+not_found_handling = "404-page"

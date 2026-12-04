@@ -20,17 +20,15 @@ See [sample_report.md](sample_report.md) for what a report looks like.
 
 ## Three ways to use it (all free to host)
 
-### 1. Landing page (Cloudflare Pages, free plan)
+### 1. Landing page (Cloudflare, free plan)
 
-`docs/index.html` is a single static page. Cloudflare Pages' free plan allows commercial use, so it
-can carry the paid-report link. `wrangler.toml` tells Cloudflare to serve the `docs` folder with no
-build step, and `docs/_headers` adds basic security headers.
+`docs/index.html` is a single static page. Cloudflare's free plan allows commercial use, so it can
+carry the paid-report link. `wrangler.toml` tells Cloudflare to serve the `docs` folder as static
+assets with no build step and no Worker code, and `docs/_headers` adds basic security headers.
 
-To deploy: in the Cloudflare dashboard go to **Workers & Pages → Create → Pages → Connect to Git**,
-pick this repository, set **Framework preset: None**, **Build command: empty**,
-**Build output directory: `docs`**, then **Save and Deploy**. It will be at
-`https://quantum-safe-check.pages.dev` (or whatever project name you choose), and every push to `main`
-redeploys it.
+To deploy: in the Cloudflare dashboard go to **Workers & Pages → Create → Import a repository**, pick
+this repository and keep the default deploy command (`npx wrangler deploy`). Every push to `main`
+redeploys it, at `https://quantum-safe-check.<your-subdomain>.workers.dev` unless you add your own domain.
 
 The form on the page opens a pre-filled GitHub issue. That issue triggers the check (below).
 
@@ -112,7 +110,7 @@ plan and help getting the fix applied) and a **quarterly re-check**.
 |---|---|
 | `quantumcheck.py` | The checker and report writer (single file, standard library only). |
 | `docs/index.html` | Landing page (`docs/_headers` adds security headers). |
-| `wrangler.toml` | Cloudflare Pages config (serves `docs/`, no build). |
+| `wrangler.toml` | Cloudflare config (serves `docs/` as static assets, no build). |
 | `.github/ISSUE_TEMPLATE/quantum-check.yml` | The free check request form. |
 | `.github/workflows/quantum-check.yml` | Runs the check on new requests and replies. |
 | `.github/workflows/quarterly-recheck.yml` | Quarterly re-check of `watchlist.txt`. |
