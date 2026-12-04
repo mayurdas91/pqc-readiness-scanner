@@ -139,3 +139,14 @@ class FullReport(unittest.TestCase):
         self.assertEqual(ctx.facts["cert"]["key_bits"], 2048)
         html = fr.render_html(ctx, "Test Clinic", "REF-1")
         self.assertIn("Prioritised remediation plan", html)
+
+
+class Orders(unittest.TestCase):
+    def test_extract_order(self):
+        import orders
+        p = {"email": "a@clinic.in", "notes": {"website_address": "https://www.Clinic.in/home", "business_name": "Clinic & Co"}}
+        self.assertEqual(orders.extract_order(p), ("clinic.in", "Clinic & Co"))
+        self.assertEqual(orders.extract_order({"email": "x@gmail.com", "notes": {}}), (None, ""))
+        self.assertEqual(orders.extract_order({"email": "x@lawfirm.co.in", "notes": []}), ("lawfirm.co.in", ""))
+        o = {"notes": {"Website": "shop.example.com"}}
+        self.assertEqual(orders.extract_order({"email": "x@gmail.com", "notes": {}}, o)[0], "shop.example.com")

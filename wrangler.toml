@@ -8,3 +8,7 @@ compatibility_date = "2026-11-01"
 directory = "./docs"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
+
+[vars]
+# Repository whose "Paid report" workflow builds and emails full reports.
+GITHUB_REPO = "mayurdas91/pqc-readiness-scanner"
