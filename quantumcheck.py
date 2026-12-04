@@ -518,7 +518,7 @@ def fix_note(business: str, results) -> str:
         "browsers simply keep using today's encryption.",
         "",
         "To confirm it worked, you can run: python3 quantumcheck.py <domain> "
-        "(from https://github.com/mayurdas91/pqc-readiness-scanner) and look for GREEN.",
+        "(the free Quantum-Safe Check tool) and look for GREEN.",
         "",
         "Thanks!",
     ]

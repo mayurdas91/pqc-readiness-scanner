@@ -43,7 +43,7 @@ We ran a security check on our online services. The ones below are not yet using
 
 This doesn't change our certificates and visitors won't notice anything; older browsers simply keep using today's encryption.
 
-To confirm it worked, you can run: python3 quantumcheck.py <domain> (from https://github.com/mayurdas91/pqc-readiness-scanner) and look for GREEN.
+To confirm it worked, you can run: python3 quantumcheck.py <domain> (the free Quantum-Safe Check tool) and look for GREEN.
 
 Thanks!
 ```
