@@ -1,0 +1,4 @@
+# Domains to re-check every quarter (one customer per line).
+# Format: website [portal:host] [mail:host]
+# Example:
+# sharmadental.in portal:portal.sharmadental.in mail:mx.sharmadental.in

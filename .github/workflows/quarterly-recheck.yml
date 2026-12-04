@@ -1,0 +1,37 @@
+name: Quarterly re-check
+
+# Re-checks every domain in watchlist.txt on the 1st of Jan/Apr/Jul/Oct and
+# opens one issue with the results, so paying customers can be told if
+# anything changed. Can also be run by hand from the Actions tab.
+on:
+  schedule:
+    - cron: "0 4 1 1,4,7,10 *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check watchlist
+        run: |
+          echo "# Quarterly re-check $(date -u +%Y-%m-%d)" > "$RUNNER_TEMP/out.md"
+          grep -vE '^\s*(#|$)' watchlist.txt | while read -r line; do
+            echo "" >> "$RUNNER_TEMP/out.md"
+            python3 quantumcheck.py --no-upsell --max 4 $line >> "$RUNNER_TEMP/out.md" || true
+          done
+      - name: Open issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if grep -qvE '^\s*(#|$)' watchlist.txt; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Quarterly re-check $(date -u +%Y-%m-%d)" --body-file "$RUNNER_TEMP/out.md"
+          fi

@@ -1,0 +1,34 @@
+name: Free quantum-safe check
+description: Find out if your business website and email are quantum-safe. Results are posted here in a few minutes.
+title: "Quantum-safe check: "
+labels: ["quantum-check"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Enter your web addresses below and press **Submit**. A robot checks them and replies on this page within a few minutes with a Green / Amber / Red grade and a message you can forward to your IT person.
+
+        **Note:** this page is public. Anyone can see the result. If you'd rather keep it private, ask for a private check instead (see the README).
+  - type: input
+    id: business
+    attributes:
+      label: Business name
+      placeholder: Sharma Dental Clinic
+  - type: input
+    id: website
+    attributes:
+      label: Website
+      placeholder: sharmadental.in
+    validations:
+      required: true
+  - type: input
+    id: portal
+    attributes:
+      label: Customer or patient portal (optional)
+      placeholder: portal.sharmadental.in
+  - type: checkboxes
+    id: mail
+    attributes:
+      label: Email
+      options:
+        - label: Also check the mail server for my website's domain
