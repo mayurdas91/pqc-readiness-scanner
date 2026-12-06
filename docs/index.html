@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quantum-Safe Check</title>
-<meta name="description" content="Is your business quantum-safe? A free check of your website and email with a full security report and a ready-to-send fix note for your IT person.">
+<meta name="description" content="Is your business quantum-safe? A free check of your website and client portal with a full security report and a ready-to-send fix note for your IT person.">
 <meta name="theme-color" content="#0a0f1f">
 <style>
   :root {
@@ -240,7 +240,7 @@
     <div class="hero-grid">
       <div>
         <h1>Is your business <em>quantum-safe?</em></h1>
-        <p class="lead">Find out whether your website, client portal, and email use the new
+        <p class="lead">Find out whether your website and client portal use the new
           encryption that future quantum computers can't break. You get a simple Green, Amber or Red answer,
           and a ready-to-send note telling your IT person or web host exactly what to switch on.</p>
       </div>
@@ -330,12 +330,13 @@
       <p class="eyebrow">Your results</p>
       <h2>What you get</h2>
       <ul class="checks">
-        <li>A Green, Amber or Red grade for your website and login page, and who runs your email.</li>
+        <li>A Green, Amber or Red grade for your website and login page.</li>
         <li>A short explanation you can share with partners or staff.</li>
-        <li>If anything needs switching on, a ready-to-send note for your IT person or web host, with steps
-          matched to the server software your site shows (for example nginx, Apache or IIS).</li>
-        <li>A full security report on your website and email: encryption and quantum readiness, certificate,
-          security settings, email spoofing protection, and a prioritised fix plan your IT person can follow.
+        <li>A ready-to-send note for your IT person or web host listing the exact fixes for what the scan found,
+          with steps matched to the server software your site shows (for example nginx, Apache or IIS).</li>
+        <li>A full security report on your website and your domain's email settings: encryption and quantum readiness,
+          certificate, security settings, protection against email spoofing (SPF, DMARC, DKIM), and a prioritised
+          fix plan your IT person can follow.
           Shown on this page, ready to print or save as PDF.</li>
       </ul>
     </div>
@@ -363,8 +364,8 @@
       records what it picks. It only looks at what is reachable from the internet. It can't see inside your
       network, your other software, or how your data is stored. Sites served through Cloudflare are recognised
       from their address, since Cloudflare turns quantum-safe encryption on for everyone. Mail servers can't be
-      tested from a website, so the report checks your email's protection in DNS (SPF, DMARC, DKIM, MTA-STS) and
-      who runs your email, but not the mail server's own encryption.</p>
+      tested from a website, so the report checks your domain's email settings in DNS (SPF, DMARC, DKIM, MTA-STS),
+      not the mail server's own encryption.</p>
   </section>
 
   <footer>
@@ -397,6 +398,17 @@
     RED: "Old encryption only. Needs updating."
   };
 
+  var lastNote = "";
+  function copyNote(btn) {
+    var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = btn.dataset.label || "Copy the note"; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(lastNote).then(done, function () { fallbackCopy(); done(); });
+    else { fallbackCopy(); done(); }
+  }
+  function fallbackCopy() {
+    var t = document.createElement("textarea"); t.value = lastNote; document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); } catch (_) { /* ignore */ } document.body.removeChild(t);
+  }
+
   function render(d) {
     var h = '<div class="verdict ' + d.grade + '"><span class="big">' + LABEL[d.grade] + '</span>' + esc(d.headline) + '</div>';
     h += '<ul class="items">';
@@ -416,18 +428,12 @@
         esc(r.host) + '</span><br>' + text + '</li>';
     });
     h += '</ul><h3>Why this matters</h3><p>' + esc(d.explainer) + '</p>';
-    if (d.fixNote) {
-      h += '<h3>Send this to your IT person or web host</h3><p class="small">Copy it into an email or WhatsApp. ' +
-        'It tells them exactly what to change.</p><pre id="note">' + esc(d.fixNote) + '</pre>' +
-        '<div class="row"><button type="button" class="secondary" id="copy">Copy message</button></div>';
-    }
-    if (d.report) h += '<div class="upsell"><div><b>Your full security report is ready</b><span>Scroll down to see ' +
-      'your overall grade, every finding and a prioritised fix plan.</span></div><div class="row">' +
-      '<a class="btn" href="#report">View full report &darr;</a></div></div>';
+    if (d.fixNote) h += '<div class="upsell"><div><b>Your note for your IT person is ready</b><span>A ready-to-send ' +
+      'email listing every fix the scan found, plus your full security report.</span></div><div class="row">' +
+      '<button type="button" id="copy-top">Copy the note</button> <a href="#it-note">View note and report &darr;</a></div></div>';
     $("result").innerHTML = h;
-    if ($("copy")) $("copy").onclick = function () {
-      navigator.clipboard.writeText(d.fixNote).then(function () { $("copy").textContent = "Copied"; });
-    };
+    lastNote = d.fixNote || "";
+    if ($("copy-top")) $("copy-top").onclick = function () { copyNote(this); };
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -454,6 +460,11 @@
       '<div class="High"><b>' + (n.Critical + n.High) + '</b>Critical/High</div><div class="Medium"><b>' + n.Medium +
       '</b>Medium</div><div class="Low"><b>' + n.Low + '</b>Low</div><div class="Info"><b>' + n.Info + '</b>Info</div></div></div></div>';
     h += '<div class="rsec"><h3>Executive summary</h3><p>' + esc(r.summary) + '</p></div>';
+    if (lastNote) h += '<div class="rsec" id="it-note"><div class="row" style="justify-content:space-between">' +
+      '<h3 style="margin:0">Send this to your IT person or web host</h3>' +
+      '<button type="button" id="copy" data-label="Copy message">Copy message</button></div>' +
+      '<p class="small" style="margin:6px 0 12px">Paste it into an email or WhatsApp. It lists every fix the scan found, ' +
+      'most urgent first, with the exact settings to change.</p><pre id="note">' + esc(lastNote) + '</pre></div>';
     h += '<div class="rsec"><h3>Scorecard</h3><div class="tbl"><table><tr><th>Area</th><th>Status</th><th>What we looked at</th></tr>' +
       r.scorecard.map(function (x) { return '<tr><td>' + esc(x.area) + '</td><td class="' + STCLS[x.status] + '">' + esc(x.status) +
         '</td><td>' + esc(x.looked) + '</td></tr>'; }).join("") + '</table></div></div>';
@@ -501,6 +512,7 @@
     $("report").innerHTML = h;
     $("report").hidden = false;
     $("print").onclick = function () { window.print(); };
+    if ($("copy")) $("copy").onclick = function () { copyNote(this); };
   }
 
   $("f").addEventListener("submit", function (e) {

@@ -335,15 +335,63 @@ async function handleCheck(request, env) {
   const jobs = [site];
   if (portal && portal !== website) jobs.push(checkHost(portal, "portal", env));
   const local = website.includes(":");
-  if (!local) jobs.push(mailInfo(website.replace(/^www\./, "")));
   const reportJob = local ? Promise.resolve(null)
     : fullReport(website.replace(/^www\./, ""), site).catch(() => null);
   const results = (await Promise.all(jobs)).filter(Boolean);
   const report = await reportJob;
   const graded = results.filter((r) => r.grade !== GREY).map((r) => r.grade);
   const grade = graded.length ? graded.sort((a, b) => RANK[b] - RANK[a])[0] : GREY;
-  return json({ grade, headline: HEADLINES[grade], explainer: EXPLAINER, results, fixNote: fixNote(business, results),
+  return json({ grade, headline: HEADLINES[grade], explainer: EXPLAINER, results,
+    fixNote: report ? itNote(business, results, report) : fixNote(business, results),
     business, report, checkedAt: new Date().toISOString() });
+}
+
+// The ready-to-send note for the IT person or web host, built from everything the scan found.
+const WHEN = { Critical: "immediately", High: "this week", Medium: "this month", Low: "next quarter", Info: "when convenient" };
+const indent = (t, n) => t.split("\n").map((l) => " ".repeat(n) + l).join("\n");
+
+export function itNote(business, results, report) {
+  const who = business || "our business";
+  const site = results.find((r) => r.role === "website") || {};
+  const pqLabel = { GREEN: "Green (quantum-safe)", AMBER: "Amber (not quantum-safe yet)", RED: "Red (outdated encryption)", UNKNOWN: "not assessed" }[report.quantum];
+  const seen = new Set();
+  const fixes = report.findings.filter((f) => f.fix && f.sev !== "Info" && !seen.has(f.title) && seen.add(f.title));
+  const todoHosts = results.filter((r) => r.role === "portal" && (r.grade === AMBER || r.grade === RED));
+  const L = [];
+  if (!fixes.length && !todoHosts.length) {
+    L.push(`Subject: Security check passed for ${report.domain}`, "", "Hi,", "",
+      `We ran a security check on ${report.domain} for ${who}. Everything passed: overall grade ${report.grade} ` +
+      `(${report.score}/100), quantum readiness ${pqLabel}. No changes are needed right now.`, "",
+      "Please keep certificate renewal automated and let us know before any server or hosting changes, " +
+      "so we can re-run the check afterwards.", "", "Thanks!");
+    return L.join("\n");
+  }
+  L.push(`Subject: Security fixes needed for ${report.domain}`, "", "Hi,", "",
+    `We ran a security check on ${report.domain} for ${who}. It scored grade ${report.grade} (${report.score}/100), ` +
+    `with quantum readiness ${pqLabel}${site.software ? `. The site appears to run on: ${site.software}` : ""}.`, "",
+    "Could you please make the following changes, in this order:", "");
+  let n = 0;
+  for (const f of fixes) {
+    n++;
+    L.push(`${n}. ${f.title} (${f.sev.toLowerCase()} priority, ${WHEN[f.sev]})`);
+    L.push(indent(f.evidence, 3));
+    if (f.area === "Quantum readiness" && site.grade && site.grade !== GREEN && site.grade !== GREY) {
+      const steps = [...(site.tlsVersion && site.tlsVersion !== "TLS 1.3" ? FIX.old : []), ...FIX[platform(site.software)]];
+      steps.forEach((st, i) => L.push(indent(`${String.fromCharCode(97 + i)}) ${st}`, 3)));
+    } else {
+      L.push(indent("Fix: " + f.fix, 3));
+      if (f.snippet) L.push(indent(f.snippet, 6));
+    }
+    L.push("");
+  }
+  for (const r of todoHosts) {
+    n++;
+    L.push(`${n}. Turn on quantum-safe encryption for the login page ${r.host}`);
+    L.push(indent(`Found ${r.tlsVersion || "unknown"}, key exchange ${r.group || "classic"}. Please enable the hybrid ` +
+      "post-quantum key exchange X25519MLKEM768 in TLS 1.3, as for the website.", 3), "");
+  }
+  L.push("Please let us know when this is done, so we can re-run the check and confirm.", "", "Thanks!");
+  return L.join("\n");
 }
 
 export default {
