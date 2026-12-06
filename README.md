@@ -50,7 +50,7 @@ Needs only Python 3.8+. No packages to install.
 
 ```bash
 python3 quantumcheck.py example.com
-python3 quantumcheck.py --business "Sharma Dental Clinic" sharmadental.in portal:portal.sharmadental.in --mail
+python3 quantumcheck.py --business "Your Business" example.com portal:portal.example.com --mail
 python3 quantumcheck.py mail:mx.example.com           # check a specific mail server (STARTTLS on port 25)
 python3 quantumcheck.py example.com --format json      # for scripts
 python3 quantumcheck.py example.com --no-upsell > report.md
