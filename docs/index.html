@@ -269,8 +269,7 @@
 
   <section class="why">
     <div>
-      <p class="eyebrow">The risk</p>
-      <h2>Why it matters, in one paragraph</h2>
+      <h2>Harvest now, decrypt later</h2>
       <p>Criminals and spy agencies can record your encrypted internet traffic today and keep it until
         quantum computers are strong enough to unlock it, perhaps within the next decade. This is called
         "harvest now, decrypt later". Patient records, legal files, contracts, ID documents and passwords
@@ -279,8 +278,7 @@
         switched on at your end, usually a one-off update by your web host or IT person.</p>
     </div>
     <div>
-      <p class="eyebrow">Grades</p>
-      <h2>What your grade means</h2>
+      <h2>What Green, Amber and Red mean</h2>
       <div class="grid3 stack">
         <div class="grade g"><b>Green</b><p>You're quantum-safe. Visitors' connections already use the new encryption.</p></div>
         <div class="grade a"><b>Amber</b><p>Modern encryption, but not quantum-safe yet. Usually a small update to fix.</p></div>
@@ -291,8 +289,7 @@
 
   <section class="now" id="why-now">
     <div>
-      <p class="eyebrow">Why now</p>
-      <h2>The move to post-quantum cryptography (PQC)</h2>
+      <h2>The world is moving to post-quantum cryptography (PQC)</h2>
       <p>"Quantum-safe" is the plain name for post-quantum cryptography (PQC): encryption standardised by NIST in
         2024 (FIPS 203, 204 and 205) that is designed to resist attacks from quantum computers. Governments and the
         largest technology companies are now urging every organisation to adopt it as soon as possible.</p>
@@ -327,8 +324,7 @@
 
   <section id="full-report">
     <div>
-      <p class="eyebrow">Your results</p>
-      <h2>What you get</h2>
+      <h2>What your free check includes</h2>
       <ul class="checks">
         <li>A Green, Amber or Red grade for your website and login page.</li>
         <li>A short explanation you can share with partners or staff.</li>
@@ -359,7 +355,7 @@
   </div>
 
   <section class="limits-s">
-    <h2 style="font-size:24px">Honest limits</h2>
+    <h2 style="font-size:24px">What this check can't see</h2>
     <p class="small">The check offers your server the same quantum-safe option that current browsers do and
       records what it picks. It only looks at what is reachable from the internet. It can't see inside your
       network, your other software, or how your data is stored. Sites served through Cloudflare are recognised
@@ -443,7 +439,7 @@
   var STCLS = { "Good": "st-ok", "Improve": "st-warn", "Action needed": "st-bad", "Not checked": "st-na" };
   var WHEN = { Critical: "Immediately", High: "This week", Medium: "This month", Low: "Next quarter", Info: "When convenient" };
 
-  function renderReport(r, business) {
+  function renderReport(r, business, results) {
     var f = r.facts || {}, c = f.cert || {}, v = f.tlsVersions || {}, pq = f.pq || {};
     var n = {}; SEVS.forEach(function (s) { n[s] = r.findings.filter(function (x) { return x.sev === s; }).length; });
     var date = new Date(r.checkedAt);
@@ -459,6 +455,13 @@
       '<div class="tile"><div class="lbl">Findings by severity</div><div class="counts">' +
       '<div class="High"><b>' + (n.Critical + n.High) + '</b>Critical/High</div><div class="Medium"><b>' + n.Medium +
       '</b>Medium</div><div class="Low"><b>' + n.Low + '</b>Low</div><div class="Info"><b>' + n.Info + '</b>Info</div></div></div></div>';
+    if (results && results.length) h += '<div class="rsec"><h3>Addresses checked</h3><ul class="items" style="margin:0">' +
+      results.map(function (x) {
+        var t = x.grade === "UNKNOWN" ? "Couldn't check: " + esc(x.error) + "." : ITEM[x.grade];
+        if (x.viaCloudflare) t += " (Served through Cloudflare, which turns this on for everyone.)";
+        if (x.pqSupported && !x.pqDefault) t += " It's installed but switched off by default. A one-line settings change.";
+        return '<li><span class="dot ' + x.grade + '"></span><b>' + ROLE[x.role] + '</b> <span class="host">' + esc(x.host) +
+          '</span> &middot; ' + LABEL[x.grade] + '<br>' + t + '</li>'; }).join("") + '</ul></div>';
     h += '<div class="rsec"><h3>Executive summary</h3><p>' + esc(r.summary) + '</p></div>';
     if (lastNote) h += '<div class="rsec" id="it-note"><div class="row" style="justify-content:space-between">' +
       '<h3 style="margin:0">Send this to your IT person or web host</h3>' +
@@ -519,7 +522,7 @@
     e.preventDefault();
     var btn = $("f").querySelector("button[type=submit]");
     btn.disabled = true; btn.textContent = "Checking...";
-    $("result").innerHTML = '<p class="small">Running the full assessment. This takes up to 30 seconds.</p>';
+    $("result").innerHTML = '<p class="small">Running the full assessment. This takes up to 30 seconds, then your report appears below.</p>';
     $("report").hidden = true; $("report").innerHTML = "";
     var business = $("business").value;
     fetch("/api/check", {
@@ -528,8 +531,12 @@
       body: JSON.stringify({ business: business, website: $("website").value, portal: $("portal").value, mail: true })
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (d.error) { $("result").innerHTML = '<p class="err">' + esc(d.error) + '</p>'; return; }
-      render(d);
-      if (d.report) renderReport(d.report, business);
+      lastNote = d.fixNote || "";
+      if (d.report) {
+        $("result").innerHTML = "";
+        renderReport(d.report, business, d.results);
+        $("report").scrollIntoView({ behavior: "smooth", block: "start" });
+      } else render(d);
     }).catch(function () {
       $("result").innerHTML = '<p class="err">The check didn\'t go through. Please try again in a moment.</p>';
     }).finally(function () { btn.disabled = false; btn.textContent = "Check my business"; });
