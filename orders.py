@@ -39,7 +39,7 @@ import quantumcheck as qc  # noqa: E402
 BRAND = "Quantum-Safe Check"
 EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$")
 # Shown at the end of every report email. Fill in COFFEE_URL to show the tip line.
-COFFEE_URL = ""  # PLACEHOLDER: paste the "Buy me a coffee" link here (same as docs/index.html)
+COFFEE_URL = "https://rzp.io/rzp/mZf9zfJ"  # "Buy me a coffee" tip page (same as docs/index.html)
 STUDIO_URL = "https://studiorahu.vercel.app"
 
 
@@ -105,9 +105,8 @@ def footer_html():
         tip = ('<p>This report is free. If it helped, you can <a href="%s">buy us a coffee</a>. '
                'Any amount you think is fair keeps the checker running.</p>' % COFFEE_URL)
     return tip + ('<p style="font-size:13px;color:#4a525c;border-top:1px solid #e4e1da;padding-top:12px">'
-                  'Quantum-Safe Check is built by <a href="%s">Studio Ra Hu</a>, an AI-powered software studio. '
-                  'Want a free demo of what we could build for your business? '
-                  '<a href="%s">Book it here</a>.</p>' % (STUDIO_URL, STUDIO_URL))
+                  'Powered by <a href="%s">Studio Ra Hu</a>. Built in days with AI. '
+                  'Want one for your business? <a href="%s">Get a free demo</a>.</p>' % (STUDIO_URL, STUDIO_URL))
 
 
 CUSTOMER_EMAIL = """<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1d232b;max-width:560px">

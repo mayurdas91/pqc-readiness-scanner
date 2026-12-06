@@ -70,8 +70,8 @@ security headers, version disclosure, email DNS (MX provider, SPF, DMARC, DKIM o
 MTA-STS, TLS-RPT), mail server STARTTLS and its encryption, CAA and DNSSEC. Anything it could not reach
 is listed in the report under "Not checked".
 
-**Automatic delivery:** a visitor fills in the "Email me the full report" form on the website. The Worker
-(`/api/report`) starts the **Full report by email** workflow, which runs `orders.py`: it builds the PDF and
+**Automatic delivery:** the website has one scanner. A visitor enters their website and email; the page shows
+the instant grade (`/api/check`) and at the same time asks for the full report. The Worker (`/api/report`) starts the **Full report by email** workflow, which runs `orders.py`: it builds the PDF and
 emails it through Brevo, usually within 15 minutes. The visitor's details are read from the event file and
 hidden in the public Actions log; nothing is uploaded. You get a copy of each request at `OWNER_EMAIL`, which
 doubles as a lead list. One-time setup: **[SETUP-ORDERS.md](SETUP-ORDERS.md)**.
@@ -130,9 +130,9 @@ If Go 1.24+ is installed, live tests start three local TLS servers from `tests/t
 
 ## Tips and Studio Ra Hu
 
-The full report is free. The website shows an honor-based **Buy me a coffee** tip link once `COFFEE_URL`
-near the bottom of `docs/index.html` is filled in (the same constant at the top of `orders.py` adds a tip line
-to report emails). Until then the tip boxes stay hidden.
+The full report is free. The website and report emails show an honor-based **Buy me a coffee** tip link to a
+pay-what-you-like Razorpay page. It is set by `COFFEE_URL` near the bottom of `docs/index.html` and at the top
+of `orders.py`; empty hides the tip boxes.
 
 Every page, report email and free CLI report carries a "Powered by Studio Ra Hu" credit that links to
 https://studiorahu.vercel.app with an offer of a free demo. Website links carry `utm_source=quantum-safe-check`
