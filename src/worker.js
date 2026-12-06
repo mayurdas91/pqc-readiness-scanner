@@ -287,7 +287,7 @@ function platform(sw) {
   return "generic";
 }
 
-const ROLE = { website: "Website", portal: "Customer portal", mail: "Mail server" };
+const ROLE = { website: "Website", portal: "Login page", mail: "Mail server" };
 
 function fixNote(business, results) {
   const todo = results.filter((r) => r.grade === AMBER || r.grade === RED);
@@ -329,7 +329,7 @@ async function handleCheck(request, env) {
   const website = cleanHost(body.website, env);
   if (!website) return json({ error: "Please enter a web address like yourbusiness.com" }, 400);
   const portal = body.portal ? cleanHost(body.portal, env) : null;
-  if (body.portal && !portal) return json({ error: "The portal address doesn't look right. Try something like portal.yourbusiness.com" }, 400);
+  if (body.portal && !portal) return json({ error: "The login page address doesn't look right. Try something like login.example.com" }, 400);
 
   const site = checkHost(website, "website", env);
   const jobs = [site];

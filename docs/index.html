@@ -227,15 +227,15 @@
           and a ready-to-send note telling your IT person or web host exactly what to switch on.</p>
       </div>
       <div class="card" id="check">
-        <h2 class="c">Check my business <span class="free-tag">Free</span></h2>
-        <p class="sub">Your grade and full security report appear on this page.</p>
+        <h2 class="c">Run your free quantum-safety check</h2>
+        <p class="sub">Enter your website. Your grade and full security report appear on this page.</p>
         <form id="f">
           <label>Website
             <input type="text" id="website" placeholder="example.com" required autocomplete="url" inputmode="url"></label>
           <label>Business name <span>(optional, used in your report)</span>
             <input type="text" id="business" placeholder="Your Business Name" maxlength="80"></label>
-          <label>Client or patient portal <span>(optional)</span>
-            <input type="text" id="portal" placeholder="portal.example.com"></label>
+          <label>Login page <span>(optional: where your clients or patients sign in, e.g. login.example.com)</span>
+            <input type="text" id="portal" placeholder="login.example.com"></label>
           <button type="submit">Check my business</button>
           <p class="small" style="margin:0">Takes about 20 seconds. We only look at what anyone on the internet can see:
             how your site sets up its secure connection.</p>
@@ -276,7 +276,7 @@
       <p class="eyebrow">Your results</p>
       <h2>What you get</h2>
       <ul class="checks">
-        <li>A Green, Amber or Red grade for your website and client portal, and who runs your email.</li>
+        <li>A Green, Amber or Red grade for your website and login page, and who runs your email.</li>
         <li>A short explanation you can share with partners or staff.</li>
         <li>If anything needs switching on, a ready-to-send note for your IT person or web host, with steps
           matched to the server software your site shows (for example nginx, Apache or IIS).</li>
@@ -336,7 +336,7 @@
     });
   }
   var LABEL = { GREEN: "Green", AMBER: "Amber", RED: "Red", UNKNOWN: "Couldn't check" };
-  var ROLE = { website: "Website", portal: "Customer portal", mail: "Email" };
+  var ROLE = { website: "Website", portal: "Login page", mail: "Email" };
   var ITEM = {
     GREEN: "Quantum-safe. Visitors' browsers are using the new encryption.",
     AMBER: "Modern encryption, but not quantum-safe yet.",

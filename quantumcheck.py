@@ -390,7 +390,7 @@ HEADLINES = {
     GREY: "We couldn't check everything. See the details below.",
 }
 
-ROLE_LABEL = {"website": "Website", "portal": "Customer portal", "mail": "Mail server"}
+ROLE_LABEL = {"website": "Website", "portal": "Login page", "mail": "Mail server"}
 
 ITEM_TEXT = {
     GREEN: "Quantum-safe. Visitors' browsers are using the new encryption.",
