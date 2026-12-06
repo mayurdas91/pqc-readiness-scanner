@@ -205,6 +205,24 @@
     .rsec, .tile { break-inside: avoid; box-shadow: none; }
     .sev, .counts div { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
+  .now { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: start; }
+  @media (max-width: 880px) { .now { grid-template-columns: 1fr; gap: 24px; } }
+  .now h2 { font-size: clamp(24px, 3vw, 32px); }
+  .now p { color: var(--muted); margin: 0 0 14px; }
+  .timeline { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 12px; }
+  .timeline li { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; color: var(--muted); font-size: 15.5px; }
+  .timeline b { color: var(--text); display: block; font-size: 14px; }
+  .post { display: block; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); transition: border-color .15s; }
+  .post:hover { border-color: var(--accent); }
+  .post .who { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .post .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, #f6821f, #fbad41); }
+  .post .nm { font-weight: 700; line-height: 1.2; } .post .hd { color: var(--muted); font-size: 14px; }
+  .post .x { margin-left: auto; font-weight: 800; font-size: 18px; }
+  .post p { color: var(--text); margin: 0 0 10px; font-size: 15.5px; }
+  .post .meta { color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 12px; }
+  .sources { font-size: 13.5px; color: var(--muted); }
   .limits { margin-top: 64px; }
   .limits summary { cursor: pointer; font-weight: 700; }
   footer { margin: 40px 0 36px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px;
@@ -269,6 +287,42 @@
         <div class="grade r"><b>Red</b><p>Old encryption only. Needs attention now, quantum computers or not.</p></div>
       </div>
     </div>
+  </section>
+
+  <section class="now" id="why-now">
+    <div>
+      <p class="eyebrow">Why now</p>
+      <h2>The move to post-quantum cryptography (PQC)</h2>
+      <p>"Quantum-safe" is the plain name for post-quantum cryptography (PQC): encryption standardised by NIST in
+        2024 (FIPS 203, 204 and 205) that is designed to resist attacks from quantum computers. Governments and the
+        largest technology companies are now urging every organisation to adopt it as soon as possible.</p>
+      <ul class="timeline">
+        <li><b>August 2024</b>NIST publishes the first post-quantum standards, including ML-KEM (FIPS 203), the
+          key exchange this check looks for.</li>
+        <li><b>June 2026</b>U.S. Executive Order 14412, "Securing the Nation Against Advanced Cryptographic Attacks",
+          accelerates the national transition to post-quantum cryptography.</li>
+        <li><b>2 December 2026</b>The Office of the National Cyber Director, NSA and CISA state that frontier AI models
+          have solved previously unsolved mathematical problems, with real implications for the cryptographic systems
+          that secure communications and digital infrastructure.</li>
+        <li><b>3 December 2026</b>Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle jointly
+          back the guidance and urge organisations to migrate to the NIST PQC standards.</li>
+      </ul>
+      <p class="sources">Sources: <a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities"
+        target="_blank" rel="noopener">CISA joint statement</a> &middot;
+        <a href="https://x.com/Cloudflare/status/2128331729010115041" target="_blank" rel="noopener">Industry joint statement</a> &middot;
+        <a href="https://csrc.nist.gov/projects/post-quantum-cryptography" target="_blank" rel="noopener">NIST PQC project</a></p>
+    </div>
+    <a class="post" href="https://x.com/Cloudflare/status/2128331729010115041" target="_blank" rel="noopener"
+      aria-label="Cloudflare's post on X with the industry joint statement">
+      <div class="who"><span class="av">C</span><div><div class="nm">Cloudflare</div><div class="hd">@Cloudflare</div></div><span class="x">&#120143;</span></div>
+      <p><b>Joint statement from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle on transition
+        to post-quantum cryptography:</b></p>
+      <p>We strongly support the guidance issued by the U.S. government urging organizations to move to the algorithms in
+        the National Institute of Standards and Technology (NIST) Post-Quantum Cryptography (PQC) standards and to
+        accelerate the migration as soon as possible. We are working to support organizations and governments in
+        implementing this change across the Internet.</p>
+      <div class="meta">3 December 2026 &middot; View on X &rarr;</div>
+    </a>
   </section>
 
   <section id="full-report">
