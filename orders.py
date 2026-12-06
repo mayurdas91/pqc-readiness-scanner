@@ -102,11 +102,11 @@ def resolves(domain):
 def footer_html():
     tip = ""
     if COFFEE_URL:
-        tip = ('<p>This report is free. If it helped, you can <a href="%s">buy us a coffee</a>. '
-               'Any amount you think is fair keeps the checker running.</p>' % COFFEE_URL)
+        tip = ('<p>This report is free. If you found it valuable, you are welcome to '
+               '<a href="%s">contribute an amount of your choice</a>.</p>' % COFFEE_URL)
     return tip + ('<p style="font-size:13px;color:#4a525c;border-top:1px solid #e4e1da;padding-top:12px">'
-                  'Powered by <a href="%s">Studio Ra Hu</a>. Built in days with AI. '
-                  'Want one for your business? <a href="%s">Get a free demo</a>.</p>' % (STUDIO_URL, STUDIO_URL))
+                  'Powered by <a href="%s">Studio Ra Hu</a>. Need software like this for your business? '
+                  '<a href="%s">Book a free demo</a>.</p>' % (STUDIO_URL, STUDIO_URL))
 
 
 CUSTOMER_EMAIL = """<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1d232b;max-width:560px">
