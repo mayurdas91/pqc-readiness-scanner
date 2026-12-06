@@ -9,10 +9,3 @@ directory = "./docs"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
-[vars]
-# Repository whose "Full report by email" workflow builds and emails full reports.
-GITHUB_REPO = "mayurdas91/pqc-readiness-scanner"
-
-# Branch and pull-request preview builds (Cloudflare "Worker Previews").
-[previews.vars]
-GITHUB_REPO = "mayurdas91/pqc-readiness-scanner"

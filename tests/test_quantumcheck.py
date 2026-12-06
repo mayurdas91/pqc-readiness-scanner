@@ -141,16 +141,3 @@ class FullReport(unittest.TestCase):
         self.assertIn("Prioritised remediation plan", html)
 
 
-class Orders(unittest.TestCase):
-    def test_clean_request(self):
-        import orders
-        self.assertEqual(orders.clean_request("https://www.Clinic.in/home", " a@clinic.in ", "Clinic & Co<b>"),
-                         ("clinic.in", "a@clinic.in", "Clinic & Cob"))
-        with self.assertRaises(ValueError):
-            orders.clean_request("clinic.in", "not-an-email")
-        with self.assertRaises(ValueError):
-            orders.clean_request("not a site", "a@clinic.in")
-
-    def test_email_footer(self):
-        import orders
-        self.assertIn("studiorahu.vercel.app", orders.footer_html())

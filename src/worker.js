@@ -1,6 +1,7 @@
 // Quantum-Safe Check: on-site checker (Cloudflare Worker, free plan).
 //
 // POST /api/check  {"business": "...", "website": "...", "portal": "...", "mail": true}
+// -> also "report": the full security report (src/report.js), shown on the page.
 // -> {"grade", "headline", "explainer", "results": [...], "fixNote"}
 //
 // How it works: opens a plain TCP connection to the site's port 443 with
@@ -15,6 +16,7 @@
 // on Workers, so mail servers are identified (via MX records) but not probed.
 
 import { connect } from "cloudflare:sockets";
+import { fullReport } from "./report.js";
 
 const MLKEM = 0x11ec, X25519 = 0x001d, P256 = 0x0017, P384 = 0x0018;
 const PQ_GROUPS = new Set([0x11ec, 0x11eb, 0x11ed]);
@@ -238,7 +240,7 @@ async function mailInfo(domain) {
     : /zoho\./.test(h) ? "Zoho Mail" : /secureserver\.net/.test(h) ? "GoDaddy"
     : /hostinger/.test(h) ? "Hostinger" : /titan\.email/.test(h) ? "Titan Mail" : "";
   return { host: hosts[0], role: "mail", grade: GREY, provider,
-    error: "mail servers can't be tested from a website; this is covered in the full report" };
+    error: "mail servers can't be tested from a website" };
 }
 
 const EXPLAINER = "Criminals and spy agencies can record your encrypted internet traffic today and keep it until " +
@@ -327,62 +329,24 @@ async function handleCheck(request, env) {
   const portal = body.portal ? cleanHost(body.portal, env) : null;
   if (body.portal && !portal) return json({ error: "The portal address doesn't look right. Try something like portal.yourbusiness.com" }, 400);
 
-  const jobs = [checkHost(website, "website", env)];
+  const site = checkHost(website, "website", env);
+  const jobs = [site];
   if (portal && portal !== website) jobs.push(checkHost(portal, "portal", env));
-  if (body.mail) jobs.push(mailInfo(website.includes(":") ? "invalid" : website.replace(/^www\./, "")));
+  const local = website.includes(":");
+  if (!local) jobs.push(mailInfo(website.replace(/^www\./, "")));
+  const reportJob = local ? Promise.resolve(null)
+    : fullReport(website.replace(/^www\./, ""), site).catch(() => null);
   const results = (await Promise.all(jobs)).filter(Boolean);
+  const report = await reportJob;
   const graded = results.filter((r) => r.grade !== GREY).map((r) => r.grade);
   const grade = graded.length ? graded.sort((a, b) => RANK[b] - RANK[a])[0] : GREY;
   return json({ grade, headline: HEADLINES[grade], explainer: EXPLAINER, results, fixNote: fixNote(business, results),
-    business, checkedAt: new Date().toISOString() });
-}
-
-// ---------- Free full report: request form -> GitHub Actions ----------
-//
-// The site's "Email me the full report" form posts here. We check the input
-// and start the "Full report by email" workflow, which builds the PDF and
-// emails it through Brevo. The email address travels only in the dispatch
-// payload, which the workflow reads from the event file and masks before it
-// logs anything, so it never shows in the public Actions log.
-//
-// Secret (Cloudflare: Worker > Settings > Variables and Secrets):
-//   GITHUB_TOKEN   fine-grained token, this repo only, Contents: read and write
-// Variables (wrangler.toml [vars]): GITHUB_REPO, optional GITHUB_API (tests).
-
-const EMAIL_RE = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$/;
-
-async function handleReport(request, env) {
-  let body;
-  try { body = await request.json(); } catch (_) { return json({ error: "Bad request" }, 400); }
-  // Bots fill every field; people never see this one.
-  if (body.company_url) return json({ ok: true });
-  const email = String(body.email || "").trim().slice(0, 254);
-  if (!EMAIL_RE.test(email)) return json({ error: "Please enter a valid email address so we can send the report." }, 400);
-  const site = cleanHost(body.website, env);
-  if (!site || site.includes(":")) return json({ error: "Please enter a web address like yourbusiness.com" }, 400);
-  const domain = site.replace(/^www\./, "");
-  const business = String(body.business || "").replace(/[^\p{L}\p{N} .,&'()-]/gu, "").slice(0, 80).trim();
-  if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
-    return json({ error: "Report requests aren't switched on yet. Please try again later." }, 503);
-  }
-  const r = await fetch(`${env.GITHUB_API || "https://api.github.com"}/repos/${env.GITHUB_REPO}/dispatches`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: "application/vnd.github+json",
-      "user-agent": "quantum-safe-check", "content-type": "application/json", "x-github-api-version": "2022-11-28" },
-    body: JSON.stringify({ event_type: "free-report", client_payload: { domain, business, email } }),
-  });
-  if (r.status !== 204 && !r.ok) return json({ error: "We couldn't queue your report. Please try again in a few minutes." }, 502);
-  return json({ ok: true, domain });
+    business, report, checkedAt: new Date().toISOString() });
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/report") {
-      if (request.method !== "POST") return json({ error: "Use POST" }, 405);
-      try { return await handleReport(request, env); }
-      catch (_) { return json({ error: "Something went wrong. Please try again." }, 500); }
-    }
     if (url.pathname === "/api/check") {
       if (request.method !== "POST") return json({ error: "Use POST" }, 405);
       try { return await handleCheck(request, env); }

@@ -575,7 +575,7 @@ def render_markdown(business: str, results, upsell=True) -> str:
     if upsell:
         out += ["---", "",
                 "**Want it done for you?** The full report is a free 3-page "
-                "security review of your website and email with a prioritised fix plan, sent by email from the Quantum-Safe "
+                "security review of your website and email with a prioritised fix plan, available on the Quantum-Safe "
                 "Check website. Powered by Studio Ra Hu (https://studiorahu.vercel.app): book a free demo of AI-powered "
                 "development for your business.", ""]
     return "\n".join(out)

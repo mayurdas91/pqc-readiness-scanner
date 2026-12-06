@@ -58,7 +58,7 @@ python3 quantumcheck.py example.com --no-upsell > report.md
 
 Exit code: 0 Green, 1 Amber, 2 Red, 3 couldn't check.
 
-## The full report (free, emailed on request)
+## The full report (free, shown on the website)
 
 `fullreport.py` produces the full report: a three-page PDF with an executive summary and overall grade
 (A to F), quantum readiness (Green/Amber/Red), a findings table with severities, a prioritised fix plan
@@ -70,13 +70,13 @@ security headers, version disclosure, email DNS (MX provider, SPF, DMARC, DKIM o
 MTA-STS, TLS-RPT), mail server STARTTLS and its encryption, CAA and DNSSEC. Anything it could not reach
 is listed in the report under "Not checked".
 
-**Automatic delivery:** the website has one scanner. A visitor enters their website and email; the page shows
-the instant grade (`/api/check`) and at the same time asks for the full report. The Worker (`/api/report`) starts the **Full report by email** workflow, which runs `orders.py`: it builds the PDF and
-emails it through Brevo, usually within 15 minutes. The visitor's details are read from the event file and
-hidden in the public Actions log; nothing is uploaded. You get a copy of each request at `OWNER_EMAIL`, which
-doubles as a lead list. One-time setup: **[SETUP-ORDERS.md](SETUP-ORDERS.md)**.
+**On the website:** the site has one scanner. It shows the instant grade and, below it, the full security
+report (overall grade, scorecard, findings, technical detail, prioritised fix plan with ready-to-paste settings,
+roadmap), computed by `src/report.js` on the Worker. Visitors can print it or save it as PDF from the page. A
+Worker can't connect to Cloudflare-hosted sites or to mail servers on port 25, so those parts are listed under
+"Not checked" in the report.
 
-**Manual (fallback):**
+**Offline PDF (optional):**
 
 1. On your own computer (Python 3.8+ and Chrome or Edge installed, nothing else needed):
 
@@ -130,11 +130,10 @@ If Go 1.24+ is installed, live tests start three local TLS servers from `tests/t
 
 ## Tips and Studio Ra Hu
 
-The full report is free. The website and report emails show an honor-based **Buy me a coffee** tip link to a
-pay-what-you-like Razorpay page. It is set by `COFFEE_URL` near the bottom of `docs/index.html` and at the top
-of `orders.py`; empty hides the tip boxes.
+The full report is free. The website shows an honor-based **Buy me a pizza** tip link to a pay-what-you-like
+Razorpay page, set by `COFFEE_URL` near the bottom of `docs/index.html` (empty hides the tip boxes).
 
-Every page, report email and free CLI report carries a "Powered by Studio Ra Hu" credit that links to
+Every page and free CLI report carries a "Powered by Studio Ra Hu" credit that links to
 https://studiorahu.vercel.app with an offer of a free demo. Website links carry `utm_source=quantum-safe-check`
 so visits from here can be told apart.
 
@@ -150,12 +149,10 @@ so visits from here can be told apart.
 | `quantumcheck.py` | The checker and report writer (single file, standard library only). |
 | `docs/index.html` | Landing page (`docs/_headers` adds security headers). |
 | `wrangler.toml` | Cloudflare config (Worker + `docs/` as static assets). |
-| `src/worker.js` | The website's checker (`/api/check`) and report requests (`/api/report`). |
+| `src/worker.js` | The website's checker (`/api/check`). |
+| `src/report.js` | The full security report shown on the website. |
 | `.github/workflows/quarterly-recheck.yml` | Quarterly re-check of `watchlist.txt`. |
 | `fullreport.py` | The free full report (three-page PDF). |
-| `orders.py` | Fulfils a report request from the website: builds the PDF and emails it. |
-| `.github/workflows/report-request.yml` | Runs `orders.py` when someone requests a report on the website. |
-| `SETUP-ORDERS.md` | One-time setup for automatic delivery. |
 | `docs/sample-report.pdf` | Sample full report (linked from the website). |
 | `.github/workflows/full-report.yml` | Generate a full report from the Actions tab. |
 | `sample_report.md` | Example free report (CLI). |
