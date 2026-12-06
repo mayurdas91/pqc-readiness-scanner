@@ -142,11 +142,15 @@ class FullReport(unittest.TestCase):
 
 
 class Orders(unittest.TestCase):
-    def test_extract_order(self):
+    def test_clean_request(self):
         import orders
-        p = {"email": "a@clinic.in", "notes": {"website_address": "https://www.Clinic.in/home", "business_name": "Clinic & Co"}}
-        self.assertEqual(orders.extract_order(p), ("clinic.in", "Clinic & Co"))
-        self.assertEqual(orders.extract_order({"email": "x@gmail.com", "notes": {}}), (None, ""))
-        self.assertEqual(orders.extract_order({"email": "x@lawfirm.co.in", "notes": []}), ("lawfirm.co.in", ""))
-        o = {"notes": {"Website": "shop.example.com"}}
-        self.assertEqual(orders.extract_order({"email": "x@gmail.com", "notes": {}}, o)[0], "shop.example.com")
+        self.assertEqual(orders.clean_request("https://www.Clinic.in/home", " a@clinic.in ", "Clinic & Co<b>"),
+                         ("clinic.in", "a@clinic.in", "Clinic & Cob"))
+        with self.assertRaises(ValueError):
+            orders.clean_request("clinic.in", "not-an-email")
+        with self.assertRaises(ValueError):
+            orders.clean_request("not a site", "a@clinic.in")
+
+    def test_email_footer(self):
+        import orders
+        self.assertIn("studiorahu.vercel.app", orders.footer_html())

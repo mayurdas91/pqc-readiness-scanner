@@ -337,62 +337,51 @@ async function handleCheck(request, env) {
     business, checkedAt: new Date().toISOString() });
 }
 
-// ---------- Paid orders: Razorpay webhook -> GitHub Actions ----------
+// ---------- Free full report: request form -> GitHub Actions ----------
 //
-// Razorpay calls POST /api/razorpay-webhook when a payment is captured. We
-// check the X-Razorpay-Signature (HMAC-SHA256 of the raw body with the
-// webhook secret) and, if valid, start the "Paid report" workflow with only
-// the payment ID. The workflow looks the order up from Razorpay itself, so no
-// customer details pass through here or appear in the repository's logs.
+// The site's "Email me the full report" form posts here. We check the input
+// and start the "Full report by email" workflow, which builds the PDF and
+// emails it through Brevo. The email address travels only in the dispatch
+// payload, which the workflow reads from the event file and masks before it
+// logs anything, so it never shows in the public Actions log.
 //
-// Secrets (Cloudflare: Worker > Settings > Variables and Secrets):
-//   RAZORPAY_WEBHOOK_SECRET  the secret typed when creating the webhook
-//   GITHUB_TOKEN             fine-grained token, this repo only, Contents: read and write
+// Secret (Cloudflare: Worker > Settings > Variables and Secrets):
+//   GITHUB_TOKEN   fine-grained token, this repo only, Contents: read and write
 // Variables (wrangler.toml [vars]): GITHUB_REPO, optional GITHUB_API (tests).
 
-export async function hmacHex(secret, body) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
-  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
+const EMAIL_RE = /^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$/;
 
-function safeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-  let d = 0;
-  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return d === 0;
-}
-
-async function handleRazorpay(request, env) {
-  if (!env.RAZORPAY_WEBHOOK_SECRET || !env.GITHUB_TOKEN || !env.GITHUB_REPO) return json({ error: "not configured" }, 503);
-  const raw = await request.text();
-  const sig = request.headers.get("x-razorpay-signature") || "";
-  if (!safeEqual(sig, await hmacHex(env.RAZORPAY_WEBHOOK_SECRET, raw))) return json({ error: "bad signature" }, 401);
-  let evt;
-  try { evt = JSON.parse(raw); } catch (_) { return json({ error: "bad body" }, 400); }
-  if (evt.event !== "payment.captured") return json({ ignored: evt.event || "unknown" });
-  const pay = evt.payload && evt.payload.payment && evt.payload.payment.entity;
-  const id = pay && pay.id;
-  if (!id || !/^pay_[A-Za-z0-9]{6,40}$/.test(id)) return json({ error: "no payment id" }, 400);
+async function handleReport(request, env) {
+  let body;
+  try { body = await request.json(); } catch (_) { return json({ error: "Bad request" }, 400); }
+  // Bots fill every field; people never see this one.
+  if (body.company_url) return json({ ok: true });
+  const email = String(body.email || "").trim().slice(0, 254);
+  if (!EMAIL_RE.test(email)) return json({ error: "Please enter a valid email address so we can send the report." }, 400);
+  const site = cleanHost(body.website, env);
+  if (!site || site.includes(":")) return json({ error: "Please enter a web address like yourbusiness.com" }, 400);
+  const domain = site.replace(/^www\./, "");
+  const business = String(body.business || "").replace(/[^\p{L}\p{N} .,&'()-]/gu, "").slice(0, 80).trim();
+  if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
+    return json({ error: "Report requests aren't switched on yet. Please try again later." }, 503);
+  }
   const r = await fetch(`${env.GITHUB_API || "https://api.github.com"}/repos/${env.GITHUB_REPO}/dispatches`, {
     method: "POST",
     headers: { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: "application/vnd.github+json",
       "user-agent": "quantum-safe-check", "content-type": "application/json", "x-github-api-version": "2022-11-28" },
-    body: JSON.stringify({ event_type: "paid-report", client_payload: { payment_id: id } }),
+    body: JSON.stringify({ event_type: "free-report", client_payload: { domain, business, email } }),
   });
-  // A non-2xx reply makes Razorpay retry the webhook later.
-  if (r.status !== 204 && !r.ok) return json({ error: "could not start report job", status: r.status }, 502);
-  return json({ ok: true });
+  if (r.status !== 204 && !r.ok) return json({ error: "We couldn't queue your report. Please try again in a few minutes." }, 502);
+  return json({ ok: true, domain });
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/razorpay-webhook") {
+    if (url.pathname === "/api/report") {
       if (request.method !== "POST") return json({ error: "Use POST" }, 405);
-      try { return await handleRazorpay(request, env); }
-      catch (_) { return json({ error: "internal error" }, 500); }
+      try { return await handleReport(request, env); }
+      catch (_) { return json({ error: "Something went wrong. Please try again." }, 500); }
     }
     if (url.pathname === "/api/check") {
       if (request.method !== "POST") return json({ error: "Use POST" }, 405);

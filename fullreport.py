@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Quantum-Safe Check: full security report (the paid report).
+Quantum-Safe Check: full security report (free, emailed on request).
 
 Runs a non-intrusive external assessment of one domain and writes a
 professional, roughly three-page PDF report:

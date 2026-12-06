@@ -55,9 +55,6 @@
   ol.steps { padding-left: 22px; } ol.steps li { margin-bottom: 8px; }
   pre { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px;
     overflow-x: auto; font-size: 14px; white-space: pre-wrap; }
-  .price { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-  .price .card { margin-top: 0; }
-  .price .amt { font-size: 28px; font-weight: 700; }
   #result { margin-top: 24px; }
   #result:empty { display: none; }
   .verdict { border-radius: 12px; padding: 18px; }
@@ -72,6 +69,23 @@
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
   button[disabled] { opacity: .6; cursor: wait; }
+  input[type=email] { font: inherit; padding: 11px 12px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); width: 100%; font-weight: 400; }
+  input[type=email]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .ok { color: var(--green); font-weight: 600; }
+  .tip { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  .tip p { margin: 0; max-width: 520px; }
+  .btn.coffee { background: #ffdd00; color: #1d1f23; }
+  .studio { margin-top: 48px; border-radius: 16px; padding: 28px; color: #f4f1ea;
+    background: linear-gradient(135deg, #1b2a38 0%, #23394d 55%, #2d4a5f 100%); }
+  .studio .eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #a9c7dc; margin: 0 0 6px; }
+  .studio h2 { margin: 0 0 10px; color: #fff; font-size: clamp(22px, 4vw, 28px); line-height: 1.2; }
+  .studio p { margin: 0 0 18px; color: #d7dee5; max-width: 620px; }
+  .studio ul { margin: 0 0 20px; padding-left: 20px; color: #d7dee5; }
+  .studio .btn { background: #f4f1ea; color: #1b2a38; }
+  .studio .small { color: #a9c7dc; margin-top: 12px; }
+  footer .powered a { font-weight: 600; }
   footer { margin: 64px 0 40px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
   a { color: var(--accent); }
 </style>
@@ -132,15 +146,47 @@ which Chrome, Edge, Firefox and Safari already use). Could you please turn it on
   1. Upgrade the server's OpenSSL to version 3.5 or newer ...
   2. ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1; ...</pre>
 
-  <h2 id="pricing">Need more than the free check?</h2>
-  <div class="price">
-    <div class="card"><div class="amt">Free</div><p>Grade, explanation and fix note for your website and portal, plus who runs your email.</p></div>
-    <div class="card"><div class="amt"><span class="js-price">₹999</span></div><p>Full security report (3-page PDF)
-      on your website and email: encryption and quantum readiness, certificate, security settings, email
-      spoofing protection, and a prioritised fix plan your IT person can follow. Delivered within 2 working days. <a href="/sample-report.pdf" target="_blank" rel="noopener">See a sample report</a>.</p>
-      <a class="btn" id="full" href="https://rzp.io/rzp/8fCygBq" target="_blank" rel="noopener">Get the full report for <span class="js-price">₹999</span></a></div>
-    <div class="card"><div class="amt">Quarterly</div><p>We re-check your addresses every three months
-      and tell you if anything changes, so you stay green as standards move.</p></div>
+  <h2 id="full-report">Get the full report, free</h2>
+  <div class="card" style="margin-top:12px">
+    <p style="margin-top:0">A 3-page PDF security report on your website and email: encryption and quantum readiness,
+      certificate, security settings, email spoofing protection, and a prioritised fix plan your IT person can follow.
+      It's free. Enter your details and it arrives by email, usually within 15 minutes.
+      <a href="/sample-report.pdf" target="_blank" rel="noopener">See a sample report</a>.</p>
+    <form id="rf">
+      <label>Website
+        <input type="text" id="r-website" placeholder="sharmadental.in" required inputmode="url"></label>
+      <label>Your email <span>(we send the report here and nowhere else)</span>
+        <input type="email" id="r-email" placeholder="you@sharmadental.in" required autocomplete="email"></label>
+      <label>Business name <span>(optional, shown on the cover)</span>
+        <input type="text" id="r-business" placeholder="Sharma Dental Clinic" maxlength="80"></label>
+      <label class="hp" aria-hidden="true">Leave this empty <input type="text" id="r-hp" tabindex="-1" autocomplete="off"></label>
+      <button type="submit">Email me the full report</button>
+    </form>
+    <div id="r-msg" aria-live="polite" style="margin-top:12px"></div>
+    <p class="small" style="margin-bottom:0">Want us to re-check every three months so you stay green as standards
+      move? Just reply to the report email.</p>
+  </div>
+
+  <div class="card tip js-coffee" hidden>
+    <p><b>Pay what it was worth.</b> The full report is free, on trust. If it saved you time or a
+      consultant's fee, you can buy us a coffee. Any amount keeps the checker free for the next business.</p>
+    <a class="btn coffee js-coffee-link" href="#" target="_blank" rel="noopener">&#9749; Buy me a coffee</a>
+  </div>
+
+  <div class="studio">
+    <p class="eyebrow">Built with AI by Studio Ra Hu</p>
+    <h2>Liked how fast this worked? Imagine that for your business.</h2>
+    <p>This checker was designed, built and launched by Studio Ra Hu using AI-powered development.
+      We build websites, internal tools and automations for small businesses in days, not months,
+      at a fraction of the usual cost.</p>
+    <ul>
+      <li>See a working prototype of your idea, not a slide deck</li>
+      <li>Automate the repetitive work your team does by hand</li>
+      <li>Fixed quotes, plain English, no jargon</li>
+    </ul>
+    <a class="btn" href="https://studiorahu.vercel.app/?utm_source=quantum-safe-check&amp;utm_medium=referral&amp;utm_campaign=free-demo"
+      target="_blank" rel="noopener">Get a free demo of what we can build for you &rarr;</a>
+    <p class="small">No cost, no obligation. Tell us the problem, we show you a working demo.</p>
   </div>
 
   <h2>Honest limits</h2>
@@ -148,18 +194,23 @@ which Chrome, Edge, Firefox and Safari already use). Could you please turn it on
     records what it picks. It only looks at what is reachable from the internet. It can't see inside your
     network, your other software, or how your data is stored. Sites served through Cloudflare are recognised
     from their address, since Cloudflare turns quantum-safe encryption on for everyone. Mail servers can't be
-    tested from a website, so the free check only tells you who runs your email; the full report checks it.</p>
+    tested from a website, so the quick check only tells you who runs your email; the full report checks it.</p>
 
-  <footer>Quantum-Safe Check</footer>
+  <footer>Quantum-Safe Check &middot; <span class="powered">Powered by
+    <a href="https://studiorahu.vercel.app/?utm_source=quantum-safe-check&amp;utm_medium=referral&amp;utm_campaign=footer"
+      target="_blank" rel="noopener">Studio Ra Hu</a></span>
+    <span class="js-coffee" hidden>&middot; <a class="js-coffee-link" href="#" target="_blank" rel="noopener">Buy me a coffee</a></span></footer>
 </div>
 <script>
-  // Price and payment page for the full report: change them here only.
-  var PRICE = "₹999";
-  var PAYMENT_URL = "https://rzp.io/rzp/8fCygBq";
+  // PLACEHOLDER: paste the "Buy me a coffee" link between the quotes, e.g.
+  // "https://buymeacoffee.com/yourpage". While it is empty, the tip boxes stay hidden.
+  var COFFEE_URL = "";
 
   var $ = function (id) { return document.getElementById(id); };
-  $("full").href = PAYMENT_URL;
-  Array.prototype.forEach.call(document.querySelectorAll(".js-price"), function (el) { el.textContent = PRICE; });
+  if (COFFEE_URL) {
+    Array.prototype.forEach.call(document.querySelectorAll(".js-coffee-link"), function (el) { el.href = COFFEE_URL; });
+    Array.prototype.forEach.call(document.querySelectorAll(".js-coffee"), function (el) { el.hidden = false; });
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -199,15 +250,46 @@ which Chrome, Edge, Firefox and Safari already use). Could you please turn it on
         '<div class="row"><button type="button" class="secondary" id="copy">Copy message</button></div>';
     }
     h += '<div class="card" style="margin-top:20px"><b>Want the full picture?</b> The full report checks your certificate, ' +
-      'email spoofing protection, security settings and more, with a prioritised fix plan (3-page PDF). ' +
-      '<div class="row" style="margin-top:10px"><a class="btn" href="' + PAYMENT_URL + '" target="_blank" rel="noopener">Get the full report for ' +
-      PRICE + '</a> <a href="/sample-report.pdf" target="_blank" rel="noopener">See a sample</a></div></div>';
+      'email spoofing protection, security settings and more, with a prioritised fix plan (3-page PDF). It\'s free. ' +
+      '<div class="row" style="margin-top:10px"><a class="btn" href="#full-report" id="to-full">Email me the full report</a> ' +
+      '<a href="/sample-report.pdf" target="_blank" rel="noopener">See a sample</a></div></div>';
     $("result").innerHTML = h;
     if ($("copy")) $("copy").onclick = function () {
       navigator.clipboard.writeText(d.fixNote).then(function () { $("copy").textContent = "Copied"; });
     };
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
   }
+
+  // Carry the website and business name over to the full-report form.
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.id === "to-full") {
+      if (!$("r-website").value) $("r-website").value = $("website").value;
+      if (!$("r-business").value) $("r-business").value = $("business").value;
+      setTimeout(function () { $("r-email").focus(); }, 400);
+    }
+  });
+
+  $("rf").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = $("rf").querySelector("button[type=submit]");
+    btn.disabled = true; btn.textContent = "Sending...";
+    $("r-msg").innerHTML = "";
+    fetch("/api/report", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        website: $("r-website").value, email: $("r-email").value,
+        business: $("r-business").value, company_url: $("r-hp").value
+      })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.error) { $("r-msg").innerHTML = '<p class="err">' + esc(d.error) + '</p>'; return; }
+      $("r-msg").innerHTML = '<p class="ok">Done. Your report is on its way and usually arrives within 15 minutes. ' +
+        'Check your spam folder if you don\'t see it.</p>';
+      $("rf").reset();
+    }).catch(function () {
+      $("r-msg").innerHTML = '<p class="err">The request didn\'t go through. Please try again in a moment.</p>';
+    }).finally(function () { btn.disabled = false; btn.textContent = "Email me the full report"; });
+  });
 
   $("f").addEventListener("submit", function (e) {
     e.preventDefault();

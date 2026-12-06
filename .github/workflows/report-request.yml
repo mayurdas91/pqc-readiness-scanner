@@ -1,0 +1,37 @@
+name: Full report by email
+
+# The website's "Email me the full report" form starts this job. orders.py reads
+# the request (website, email, business name) from the event file and masks it
+# before logging anything, so it never shows in this public log. It builds the
+# 3-page PDF and emails it through Brevo. Nothing is uploaded.
+#
+# To send a report by hand, use the "Full report (PDF)" workflow and download it.
+on:
+  repository_dispatch:
+    types: [free-report]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: report-requests
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet cryptography
+      - name: Build and email the report
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+        run: |
+          if [ -z "$BREVO_API_KEY" ]; then echo "Not set up yet (no Brevo key). Skipping."; exit 0; fi
+          python3 orders.py

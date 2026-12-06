@@ -33,7 +33,6 @@ import sys
 import urllib.request
 
 VERSION = "2.0.0"
-PRICE = "₹999"  # full report price shown in the free report footer
 
 # --- TLS constants -----------------------------------------------------------
 
@@ -575,9 +574,10 @@ def render_markdown(business: str, results, upsell=True) -> str:
             "", "</details>", ""]
     if upsell:
         out += ["---", "",
-                "**Want it done for you?** The full report (" + PRICE + ") is a 3-page "
-                "security review of your website and email with a prioritised fix plan. Quarterly re-checks keep you green as standards "
-                "change. Ask us for it when you get in touch.", ""]
+                "**Want the full picture?** The full report is a free 3-page "
+                "security review of your website and email with a prioritised fix plan. Request it on the Quantum-Safe Check "
+                "website and it arrives by email. Powered by Studio Ra Hu (https://studiorahu.vercel.app): "
+                "want a free demo of AI-powered software built for your business? Get in touch there.", ""]
     return "\n".join(out)
 
 
@@ -630,7 +630,7 @@ def main(argv=None) -> int:
     ap.add_argument("--mail", action="store_true",
                     help="also look up and check the mail servers (MX) of the first domain")
     ap.add_argument("--format", choices=["markdown", "json"], default="markdown")
-    ap.add_argument("--no-upsell", action="store_true", help="leave out the paid-report footer")
+    ap.add_argument("--no-upsell", action="store_true", help="leave out the full-report footer")
     ap.add_argument("--timeout", type=float, default=8.0)
     ap.add_argument("--max", type=int, default=6, help="maximum number of hosts to check")
     a = ap.parse_args(argv)

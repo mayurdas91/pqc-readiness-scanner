@@ -58,9 +58,9 @@ python3 quantumcheck.py example.com --no-upsell > report.md
 
 Exit code: 0 Green, 1 Amber, 2 Red, 3 couldn't check.
 
-## Fulfilling a paid order (the full report)
+## The full report (free, emailed on request)
 
-`fullreport.py` produces the paid report: a three-page PDF with an executive summary and overall grade
+`fullreport.py` produces the full report: a three-page PDF with an executive summary and overall grade
 (A to F), quantum readiness (Green/Amber/Red), a findings table with severities, a prioritised fix plan
 with ready-to-paste settings, and a quantum-readiness roadmap. See [docs/sample-report.pdf](docs/sample-report.pdf).
 
@@ -70,33 +70,24 @@ security headers, version disclosure, email DNS (MX provider, SPF, DMARC, DKIM o
 MTA-STS, TLS-RPT), mail server STARTTLS and its encryption, CAA and DNSSEC. Anything it could not reach
 is listed in the report under "Not checked".
 
-**Automatic delivery (default):** every 15 minutes the **Paid report** workflow (`orders.py`) asks Razorpay
-for new ₹999 payments, builds each buyer's report and emails it to them through Brevo. Customer details are
-fetched inside the job and hidden in the public Actions log; nothing is uploaded. Each handled payment gets a
-`qsc_report` note in Razorpay, so it is never sent twice. Problems (no website entered, a website that doesn't
-exist, an error) go to you by email, and the buyer gets a polite "being prepared" message.
-
-One-time setup: **[SETUP-ORDERS.md](SETUP-ORDERS.md)** (Razorpay fields and API key, Brevo sender and key,
-five GitHub secrets).
-
-Optional, for instant delivery instead of within 15 minutes: point a Razorpay webhook (`payment.captured`) at
-`/api/razorpay-webhook` and give the Worker the `RAZORPAY_WEBHOOK_SECRET` and a `GITHUB_TOKEN`
-(fine-grained, this repository, Contents: read and write). It only nudges the same workflow to run now.
+**Automatic delivery:** a visitor fills in the "Email me the full report" form on the website. The Worker
+(`/api/report`) starts the **Full report by email** workflow, which runs `orders.py`: it builds the PDF and
+emails it through Brevo, usually within 15 minutes. The visitor's details are read from the event file and
+hidden in the public Actions log; nothing is uploaded. You get a copy of each request at `OWNER_EMAIL`, which
+doubles as a lead list. One-time setup: **[SETUP-ORDERS.md](SETUP-ORDERS.md)**.
 
 **Manual (fallback):**
 
-1. When a Razorpay payment arrives, note the customer's domain and business name. (Tip: add a required
-   "Website address" field to the Razorpay payment page so customers enter it when paying.)
-2. On your own computer (Python 3.8+ and Chrome or Edge installed, nothing else needed):
+1. On your own computer (Python 3.8+ and Chrome or Edge installed, nothing else needed):
 
    ```bash
-   python3 fullreport.py customerdomain.in --business "Customer Name" --ref pay_ABC123
+   python3 fullreport.py customerdomain.in --business "Customer Name" 
    ```
 
    This writes `customerdomain.in-report.pdf`. Add `--html` to also keep an HTML copy, or `--json` for
    the raw findings. If no Chrome/Edge is found, it writes an HTML file instead: open it and use
    Print > Save as PDF. `pip install cryptography` is optional and gives the most detailed certificate data.
-3. Read the PDF once before sending it, then email it to the customer.
+2. Read the PDF once before sending it, then email it to the customer.
 
 Running it from home or office internet also lets it test the mail server on port 25, which most
 cloud services block.
@@ -137,15 +128,19 @@ Unit tests cover the ClientHello, the ML-KEM key encoding, ServerHello parsing a
 If Go 1.24+ is installed, live tests start three local TLS servers from `tests/testserver`
 (quantum-safe, classic TLS 1.3, TLS 1.2 only) and check the grades come out Green, Amber and Red.
 
-## Offering paid services
+## Tips and Studio Ra Hu
 
-The website and the free report offer the **full report** (₹999) and a **quarterly re-check**. The price
-and payment link are set in one place each: `PRICE` and `PAYMENT_URL` near the bottom of `docs/index.html`,
-and `PRICE` at the top of `quantumcheck.py`.
+The full report is free. The website shows an honor-based **Buy me a coffee** tip link once `COFFEE_URL`
+near the bottom of `docs/index.html` is filled in (the same constant at the top of `orders.py` adds a tip line
+to report emails). Until then the tip boxes stay hidden.
 
-* Add each paying customer's addresses to `watchlist.txt`. The **Quarterly re-check** workflow runs on
-  the 1st of January, April, July and October (or by hand from the Actions tab) and opens one issue
-  with all results.
+Every page, report email and free CLI report carries a "Powered by Studio Ra Hu" credit that links to
+https://studiorahu.vercel.app with an offer of a free demo. Website links carry `utm_source=quantum-safe-check`
+so visits from here can be told apart.
+
+* For a **quarterly re-check**, add the customer's addresses to `watchlist.txt`. The **Quarterly re-check**
+  workflow runs on the 1st of January, April, July and October (or by hand from the Actions tab) and opens
+  one issue with all results.
 * Use `--no-upsell` to leave the footer out of reports you send yourself.
 
 ## Files
@@ -155,11 +150,11 @@ and `PRICE` at the top of `quantumcheck.py`.
 | `quantumcheck.py` | The checker and report writer (single file, standard library only). |
 | `docs/index.html` | Landing page (`docs/_headers` adds security headers). |
 | `wrangler.toml` | Cloudflare config (Worker + `docs/` as static assets). |
-| `src/worker.js` | The website's checker (`/api/check`), same logic as the CLI. |
+| `src/worker.js` | The website's checker (`/api/check`) and report requests (`/api/report`). |
 | `.github/workflows/quarterly-recheck.yml` | Quarterly re-check of `watchlist.txt`. |
-| `fullreport.py` | The paid full report (three-page PDF). |
-| `orders.py` | Fulfils a paid order: Razorpay lookup, report, email. |
-| `.github/workflows/paid-report.yml` | Runs `orders.py` every 15 minutes to deliver paid reports. |
+| `fullreport.py` | The free full report (three-page PDF). |
+| `orders.py` | Fulfils a report request from the website: builds the PDF and emails it. |
+| `.github/workflows/report-request.yml` | Runs `orders.py` when someone requests a report on the website. |
 | `SETUP-ORDERS.md` | One-time setup for automatic delivery. |
 | `docs/sample-report.pdf` | Sample full report (linked from the website). |
 | `.github/workflows/full-report.yml` | Generate a full report from the Actions tab. |
