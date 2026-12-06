@@ -1,6 +1,6 @@
 name: Full report (PDF)
 
-# Generate a paid report without installing anything: Actions tab ->
+# Generate a report by hand without installing anything: Actions tab ->
 # "Full report (PDF)" -> Run workflow -> enter the domain -> download the PDF
 # from the run's "Artifacts" section. The run log and PDF are visible to
 # people with access to this repository's Actions, so keep the repo private
@@ -16,7 +16,7 @@ on:
         description: Business name for the cover
         required: false
       ref:
-        description: Order or reference number (e.g. Razorpay payment ID)
+        description: Order or reference number (optional)
         required: false
 
 permissions:

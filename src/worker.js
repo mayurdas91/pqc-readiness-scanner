@@ -1,6 +1,7 @@
 // Quantum-Safe Check: on-site checker (Cloudflare Worker, free plan).
 //
-// POST /api/check  {"business": "...", "website": "...", "portal": "...", "mail": true}
+// POST /api/check  {"business": "...", "website": "...", "portal": "..."}
+// -> also "report": the full security report (src/report.js), shown on the page.
 // -> {"grade", "headline", "explainer", "results": [...], "fixNote"}
 //
 // How it works: opens a plain TCP connection to the site's port 443 with
@@ -15,6 +16,7 @@
 // on Workers, so mail servers are identified (via MX records) but not probed.
 
 import { connect } from "cloudflare:sockets";
+import { fullReport } from "./report.js";
 
 const MLKEM = 0x11ec, X25519 = 0x001d, P256 = 0x0017, P384 = 0x0018;
 const PQ_GROUPS = new Set([0x11ec, 0x11eb, 0x11ed]);
@@ -169,7 +171,9 @@ async function serverSoftware(host) {
     const r = await withTimeout(fetch(`https://${host}/`, { method: "HEAD", redirect: "manual",
       headers: { "user-agent": "QuantumSafeCheck/2.0" } }), 6000);
     const h = r.headers;
-    return [h.get("server") || "", h.get("cf-ray") ? "cf-ray" : "", h.get("x-amz-cf-id") ? "x-amz-cf" : "",
+    // cf-ray is left out: Cloudflare adds it to every response a Worker fetches, so it says nothing
+    // about the site (Cloudflare-hosted sites are already recognised from their address).
+    return [h.get("server") || "", h.get("x-amz-cf-id") ? "x-amz-cf" : "",
       h.get("x-powered-by") || ""].filter(Boolean).join(" ");
   } catch (_) { return ""; }
 }
@@ -238,7 +242,7 @@ async function mailInfo(domain) {
     : /zoho\./.test(h) ? "Zoho Mail" : /secureserver\.net/.test(h) ? "GoDaddy"
     : /hostinger/.test(h) ? "Hostinger" : /titan\.email/.test(h) ? "Titan Mail" : "";
   return { host: hosts[0], role: "mail", grade: GREY, provider,
-    error: "mail servers can't be tested from a website; this is covered in the full report" };
+    error: "mail servers can't be tested from a website" };
 }
 
 const EXPLAINER = "Criminals and spy agencies can record your encrypted internet traffic today and keep it until " +
@@ -283,7 +287,7 @@ function platform(sw) {
   return "generic";
 }
 
-const ROLE = { website: "Website", portal: "Customer portal", mail: "Mail server" };
+const ROLE = { website: "Website", portal: "Login page", mail: "Mail server" };
 
 function fixNote(business, results) {
   const todo = results.filter((r) => r.grade === AMBER || r.grade === RED);
@@ -325,75 +329,74 @@ async function handleCheck(request, env) {
   const website = cleanHost(body.website, env);
   if (!website) return json({ error: "Please enter a web address like yourbusiness.com" }, 400);
   const portal = body.portal ? cleanHost(body.portal, env) : null;
-  if (body.portal && !portal) return json({ error: "The portal address doesn't look right. Try something like portal.yourbusiness.com" }, 400);
+  if (body.portal && !portal) return json({ error: "The login page address doesn't look right. Try something like login.example.com" }, 400);
 
-  const jobs = [checkHost(website, "website", env)];
+  const site = checkHost(website, "website", env);
+  const jobs = [site];
   if (portal && portal !== website) jobs.push(checkHost(portal, "portal", env));
-  if (body.mail) jobs.push(mailInfo(website.includes(":") ? "invalid" : website.replace(/^www\./, "")));
+  const local = website.includes(":");
+  const reportJob = local ? Promise.resolve(null)
+    : fullReport(website.replace(/^www\./, ""), site).catch(() => null);
   const results = (await Promise.all(jobs)).filter(Boolean);
+  const report = await reportJob;
   const graded = results.filter((r) => r.grade !== GREY).map((r) => r.grade);
   const grade = graded.length ? graded.sort((a, b) => RANK[b] - RANK[a])[0] : GREY;
-  return json({ grade, headline: HEADLINES[grade], explainer: EXPLAINER, results, fixNote: fixNote(business, results),
-    business, checkedAt: new Date().toISOString() });
+  return json({ grade, headline: HEADLINES[grade], explainer: EXPLAINER, results,
+    fixNote: report ? itNote(business, results, report) : fixNote(business, results),
+    business, report, checkedAt: new Date().toISOString() });
 }
 
-// ---------- Paid orders: Razorpay webhook -> GitHub Actions ----------
-//
-// Razorpay calls POST /api/razorpay-webhook when a payment is captured. We
-// check the X-Razorpay-Signature (HMAC-SHA256 of the raw body with the
-// webhook secret) and, if valid, start the "Paid report" workflow with only
-// the payment ID. The workflow looks the order up from Razorpay itself, so no
-// customer details pass through here or appear in the repository's logs.
-//
-// Secrets (Cloudflare: Worker > Settings > Variables and Secrets):
-//   RAZORPAY_WEBHOOK_SECRET  the secret typed when creating the webhook
-//   GITHUB_TOKEN             fine-grained token, this repo only, Contents: read and write
-// Variables (wrangler.toml [vars]): GITHUB_REPO, optional GITHUB_API (tests).
+// The ready-to-send note for the IT person or web host, built from everything the scan found.
+const WHEN = { Critical: "immediately", High: "this week", Medium: "this month", Low: "next quarter", Info: "when convenient" };
+const indent = (t, n) => t.split("\n").map((l) => " ".repeat(n) + l).join("\n");
 
-export async function hmacHex(secret, body) {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
-  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function safeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-  let d = 0;
-  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return d === 0;
-}
-
-async function handleRazorpay(request, env) {
-  if (!env.RAZORPAY_WEBHOOK_SECRET || !env.GITHUB_TOKEN || !env.GITHUB_REPO) return json({ error: "not configured" }, 503);
-  const raw = await request.text();
-  const sig = request.headers.get("x-razorpay-signature") || "";
-  if (!safeEqual(sig, await hmacHex(env.RAZORPAY_WEBHOOK_SECRET, raw))) return json({ error: "bad signature" }, 401);
-  let evt;
-  try { evt = JSON.parse(raw); } catch (_) { return json({ error: "bad body" }, 400); }
-  if (evt.event !== "payment.captured") return json({ ignored: evt.event || "unknown" });
-  const pay = evt.payload && evt.payload.payment && evt.payload.payment.entity;
-  const id = pay && pay.id;
-  if (!id || !/^pay_[A-Za-z0-9]{6,40}$/.test(id)) return json({ error: "no payment id" }, 400);
-  const r = await fetch(`${env.GITHUB_API || "https://api.github.com"}/repos/${env.GITHUB_REPO}/dispatches`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: "application/vnd.github+json",
-      "user-agent": "quantum-safe-check", "content-type": "application/json", "x-github-api-version": "2022-11-28" },
-    body: JSON.stringify({ event_type: "paid-report", client_payload: { payment_id: id } }),
-  });
-  // A non-2xx reply makes Razorpay retry the webhook later.
-  if (r.status !== 204 && !r.ok) return json({ error: "could not start report job", status: r.status }, 502);
-  return json({ ok: true });
+export function itNote(business, results, report) {
+  const who = business || "our business";
+  const site = results.find((r) => r.role === "website") || {};
+  const pqLabel = { GREEN: "Green (quantum-safe)", AMBER: "Amber (not quantum-safe yet)", RED: "Red (outdated encryption)", UNKNOWN: "not assessed" }[report.quantum];
+  const seen = new Set();
+  const fixes = report.findings.filter((f) => f.fix && f.sev !== "Info" && !seen.has(f.title) && seen.add(f.title));
+  const todoHosts = results.filter((r) => r.role === "portal" && (r.grade === AMBER || r.grade === RED));
+  const L = [];
+  if (!fixes.length && !todoHosts.length) {
+    L.push(`Subject: Security check passed for ${report.domain}`, "", "Hi,", "",
+      `We ran a security check on ${report.domain} for ${who}. Everything passed: overall grade ${report.grade} ` +
+      `(${report.score}/100), quantum readiness ${pqLabel}. No changes are needed right now.`, "",
+      "Please keep certificate renewal automated and let us know before any server or hosting changes, " +
+      "so we can re-run the check afterwards.", "", "Thanks!");
+    return L.join("\n");
+  }
+  L.push(`Subject: Security fixes needed for ${report.domain}`, "", "Hi,", "",
+    `We ran a security check on ${report.domain} for ${who}. It scored grade ${report.grade} (${report.score}/100), ` +
+    `with quantum readiness ${pqLabel}${site.software ? `. The site appears to run on: ${site.software}` : ""}.`, "",
+    "Could you please make the following changes, in this order:", "");
+  let n = 0;
+  for (const f of fixes) {
+    n++;
+    L.push(`${n}. ${f.title} (${f.sev.toLowerCase()} priority, ${WHEN[f.sev]})`);
+    L.push(indent(f.evidence, 3));
+    if (f.area === "Quantum readiness" && site.grade && site.grade !== GREEN && site.grade !== GREY) {
+      const steps = [...(site.tlsVersion && site.tlsVersion !== "TLS 1.3" ? FIX.old : []), ...FIX[platform(site.software)]];
+      steps.forEach((st, i) => L.push(indent(`${String.fromCharCode(97 + i)}) ${st}`, 3)));
+    } else {
+      L.push(indent("Fix: " + f.fix, 3));
+      if (f.snippet) L.push(indent(f.snippet, 6));
+    }
+    L.push("");
+  }
+  for (const r of todoHosts) {
+    n++;
+    L.push(`${n}. Turn on quantum-safe encryption for the login page ${r.host}`);
+    L.push(indent(`Found ${r.tlsVersion || "unknown"}, key exchange ${r.group || "classic"}. Please enable the hybrid ` +
+      "post-quantum key exchange X25519MLKEM768 in TLS 1.3, as for the website.", 3), "");
+  }
+  L.push("Please let us know when this is done, so we can re-run the check and confirm.", "", "Thanks!");
+  return L.join("\n");
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/razorpay-webhook") {
-      if (request.method !== "POST") return json({ error: "Use POST" }, 405);
-      try { return await handleRazorpay(request, env); }
-      catch (_) { return json({ error: "internal error" }, 500); }
-    }
     if (url.pathname === "/api/check") {
       if (request.method !== "POST") return json({ error: "Use POST" }, 405);
       try { return await handleCheck(request, env); }

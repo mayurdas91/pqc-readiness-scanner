@@ -124,7 +124,7 @@ class FullReport(unittest.TestCase):
         import fullreport as fr
         os.environ["SSL_CERT_FILE"] = self.ca
         try:
-            ctx = fr.Ctx("sharmadental.example", "127.0.0.1", 18546, 18580, 12525, "mx.sharmadental.example",
+            ctx = fr.Ctx("example.com", "127.0.0.1", 18546, 18580, 12525, "mx.example.com",
                          os.path.join(HERE, "fixtures", "sample_dns.json"), 4.0)
             fr.run(ctx)
         finally:
@@ -141,12 +141,3 @@ class FullReport(unittest.TestCase):
         self.assertIn("Prioritised remediation plan", html)
 
 
-class Orders(unittest.TestCase):
-    def test_extract_order(self):
-        import orders
-        p = {"email": "a@clinic.in", "notes": {"website_address": "https://www.Clinic.in/home", "business_name": "Clinic & Co"}}
-        self.assertEqual(orders.extract_order(p), ("clinic.in", "Clinic & Co"))
-        self.assertEqual(orders.extract_order({"email": "x@gmail.com", "notes": {}}), (None, ""))
-        self.assertEqual(orders.extract_order({"email": "x@lawfirm.co.in", "notes": []}), ("lawfirm.co.in", ""))
-        o = {"notes": {"Website": "shop.example.com"}}
-        self.assertEqual(orders.extract_order({"email": "x@gmail.com", "notes": {}}, o)[0], "shop.example.com")

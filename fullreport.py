@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Quantum-Safe Check: full security report (the paid report).
+Quantum-Safe Check: full security report (free, emailed on request).
 
 Runs a non-intrusive external assessment of one domain and writes a
 professional, roughly three-page PDF report:
@@ -516,7 +516,8 @@ def check_email_dns(ctx):
     if not dmarc:
         ctx.add("High", "Email security", "No DMARC policy",
                 "Receivers have no instruction to reject mail spoofing @%s; invoice and payment fraud risk." % d,
-                "Publish DMARC, start at p=none to collect reports, then move to quarantine/reject.", dm_snip, key="dmarc")
+                "Publish a DMARC record. Start with p=none to collect reports, then move to p=quarantine and p=reject.",
+                dm_snip.replace("p=quarantine", "p=none"), key="dmarc")
     else:
         p = re.search(r"\bp=(\w+)", dmarc[0])
         pol = (p.group(1) if p else "none").lower()

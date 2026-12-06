@@ -63,8 +63,8 @@ func weakCert(caFile string) tls.Certificate {
 	tmpl := &x509.Certificate{
 		Issuer:       ca.Subject,
 		SerialNumber: big.NewInt(2),
-		Subject:      pkix.Name{CommonName: "sharmadental.example", Organization: []string{"Test Server"}},
-		DNSNames:     []string{"sharmadental.example", "www.sharmadental.example"},
+		Subject:      pkix.Name{CommonName: "example.com", Organization: []string{"Test Server"}},
+		DNSNames:     []string{"example.com", "www.example.com"},
 		NotBefore:    time.Now().Add(-70 * 24 * time.Hour),
 		NotAfter:     time.Now().Add(19 * 24 * time.Hour),
 	}

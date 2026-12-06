@@ -33,7 +33,6 @@ import sys
 import urllib.request
 
 VERSION = "2.0.0"
-PRICE = "₹999"  # full report price shown in the free report footer
 
 # --- TLS constants -----------------------------------------------------------
 
@@ -391,7 +390,7 @@ HEADLINES = {
     GREY: "We couldn't check everything. See the details below.",
 }
 
-ROLE_LABEL = {"website": "Website", "portal": "Customer portal", "mail": "Mail server"}
+ROLE_LABEL = {"website": "Website", "portal": "Login page", "mail": "Mail server"}
 
 ITEM_TEXT = {
     GREEN: "Quantum-safe. Visitors' browsers are using the new encryption.",
@@ -575,9 +574,10 @@ def render_markdown(business: str, results, upsell=True) -> str:
             "", "</details>", ""]
     if upsell:
         out += ["---", "",
-                "**Want it done for you?** The full report (" + PRICE + ") is a 3-page "
-                "security review of your website and email with a prioritised fix plan. Quarterly re-checks keep you green as standards "
-                "change. Ask us for it when you get in touch.", ""]
+                "**Want it done for you?** The full report is a free 3-page "
+                "security review of your website and email with a prioritised fix plan, available on the Quantum-Safe "
+                "Check website. Powered by Studio Ra Hu (https://studiorahu.vercel.app): book a free demo of AI-powered "
+                "development for your business.", ""]
     return "\n".join(out)
 
 
@@ -630,7 +630,7 @@ def main(argv=None) -> int:
     ap.add_argument("--mail", action="store_true",
                     help="also look up and check the mail servers (MX) of the first domain")
     ap.add_argument("--format", choices=["markdown", "json"], default="markdown")
-    ap.add_argument("--no-upsell", action="store_true", help="leave out the paid-report footer")
+    ap.add_argument("--no-upsell", action="store_true", help="leave out the full-report footer")
     ap.add_argument("--timeout", type=float, default=8.0)
     ap.add_argument("--max", type=int, default=6, help="maximum number of hosts to check")
     a = ap.parse_args(argv)

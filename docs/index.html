@@ -4,162 +4,379 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quantum-Safe Check</title>
-<meta name="description" content="Is your business quantum-safe? A free 2-minute check of your website and email, in plain English, with a ready-to-send fix note for your IT person.">
+<meta name="description" content="Is your business quantum-safe? A free check of your website and client portal with a full security report and a ready-to-send fix note for your IT person.">
+<meta name="theme-color" content="#0a0f1f">
 <style>
   :root {
-    --bg: #fbfaf7; --surface: #ffffff; --text: #1d1f23; --muted: #5b6270; --line: #e4e1da;
-    --accent: #1f5f8b; --accent-ink: #ffffff;
-    --green: #1e7a46; --amber: #b86a00; --red: #b3261e;
-    --green-bg: #e7f4ec; --amber-bg: #fdf1df; --red-bg: #fbe7e5;
+    --ink: #0a0f1f; --ink-2: #121a33; --bg: #f5f6fa; --surface: #ffffff; --text: #141a2a; --muted: #5a6378;
+    --line: #e3e6ee; --accent: #4f46e5; --accent-2: #06b6d4; --glow: #22d3ee; --accent-ink: #ffffff;
+    --green: #0f9d58; --amber: #c27400; --red: #d93025;
+    --green-bg: #e6f6ee; --amber-bg: #fff4e0; --red-bg: #fde8e7;
+    --radius: 18px; --shadow: 0 1px 2px rgba(10,15,31,.04), 0 12px 32px -12px rgba(10,15,31,.18);
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #14161a; --surface: #1c1f24; --text: #e9e7e2; --muted: #a2a8b3; --line: #2e323a;
-      --accent: #6fb3e0; --accent-ink: #0e1a22;
-      --green: #6fcf97; --amber: #f2b45a; --red: #f28b82;
-      --green-bg: #17291f; --amber-bg: #2c2214; --red-bg: #2e1a19;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #14161a; --surface: #1c1f24; --text: #e9e7e2; --muted: #a2a8b3; --line: #2e323a;
-    --accent: #6fb3e0; --accent-ink: #0e1a22;
-    --green: #6fcf97; --amber: #f2b45a; --red: #f28b82;
-    --green-bg: #17291f; --amber-bg: #2c2214; --red-bg: #2e1a19;
+    :root { --bg: #0d1222; --surface: #141b30; --text: #e8ebf3; --muted: #9aa3b8; --line: #252e48;
+      --green-bg: #11291f; --amber-bg: #2d2311; --red-bg: #321a1a; --green: #4ade80; --amber: #fbbf24; --red: #f87171;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px -12px rgba(0,0,0,.6); }
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--bg); color: var(--text);
-    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
-  header { padding: 56px 0 24px; }
-  .kicker { color: var(--muted); font-size: 15px; letter-spacing: .02em; margin: 0 0 8px; }
-  h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -.02em; }
-  h2 { font-size: 24px; margin: 48px 0 12px; }
-  p.lead { font-size: 19px; color: var(--muted); max-width: 640px; margin: 0; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin-top: 28px; }
+    font: 17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  @media (prefers-color-scheme: dark) { a { color: #a5b4fc; } }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; color: #eef1fb; padding: 22px 0 120px;
+    background: radial-gradient(900px 480px at 85% -10%, rgba(79,70,229,.55), transparent 60%),
+      radial-gradient(700px 420px at 0% 110%, rgba(6,182,212,.35), transparent 60%), var(--ink); }
+  .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size: 44px 44px; mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%); }
+  .nav { position: relative; display: flex; justify-content: space-between; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; color: #fff; text-decoration: none; }
+  .brand i { width: 26px; height: 26px; border-radius: 8px; display: inline-block;
+    background: conic-gradient(from 200deg, var(--accent-2), var(--accent), #a855f7, var(--accent-2));
+    box-shadow: 0 0 18px rgba(34,211,238,.5); }
+  .nav a.link { color: #c7cdf0; text-decoration: none; font-size: 15px; font-weight: 600; }
+  .nav a.link:hover { color: #fff; }
+  .hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; margin-top: 64px; }
+  @media (max-width: 880px) { .hero-grid { grid-template-columns: 1fr; gap: 32px; margin-top: 40px; } }
+  .pill { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; letter-spacing: .02em;
+    color: #a5f3fc; background: rgba(34,211,238,.1); border: 1px solid rgba(34,211,238,.3); padding: 5px 12px; border-radius: 999px; }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--glow); box-shadow: 0 0 10px var(--glow); }
+  h1 { font-size: clamp(38px, 6.2vw, 64px); line-height: 1.02; letter-spacing: -.035em; margin: 18px 0 18px; font-weight: 800; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, #67e8f9, #a5b4fc 55%, #d8b4fe);
+    -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: 19px; color: #b9c0dd; max-width: 520px; margin: 0 0 26px; }
+  .ticks { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 15px; color: #cfd5ef; }
+  .ticks li::before { content: "\2713"; color: var(--glow); font-weight: 800; margin-right: 8px; }
+
+  /* Cards and forms */
+  .card { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 28px; box-shadow: var(--shadow); }
+  .hero .card { box-shadow: 0 30px 80px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06); }
+  .card h2.c { font-size: 20px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .card .sub { color: var(--muted); font-size: 15px; margin: 0 0 18px; }
   form { display: grid; gap: 14px; }
-  label { font-weight: 600; font-size: 15px; display: grid; gap: 6px; }
+  label { font-weight: 600; font-size: 14px; display: grid; gap: 6px; }
   label span { font-weight: 400; color: var(--muted); }
-  input[type=text] { font: inherit; padding: 11px 12px; border-radius: 9px; border: 1px solid var(--line);
-    background: var(--bg); color: var(--text); width: 100%; font-weight: 400; }
-  input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .check { display: flex; gap: 10px; align-items: center; font-weight: 400; }
-  button, .btn { font: inherit; font-weight: 600; background: var(--accent); color: var(--accent-ink); border: 0;
-    border-radius: 9px; padding: 12px 18px; cursor: pointer; text-decoration: none; display: inline-block; justify-self: start; }
-  .small { font-size: 14px; color: var(--muted); }
-  .grades { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-  .grade { border-radius: 12px; padding: 16px; }
-  .grade b { display: block; font-size: 18px; margin-bottom: 4px; }
-  .g, .verdict.GREEN { background: var(--green-bg); } .g b { color: var(--green); }
-  .a, .verdict.AMBER { background: var(--amber-bg); } .a b { color: var(--amber); }
-  .r, .verdict.RED { background: var(--red-bg); } .r b { color: var(--red); }
-  ol.steps { padding-left: 22px; } ol.steps li { margin-bottom: 8px; }
-  pre { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px;
-    overflow-x: auto; font-size: 14px; white-space: pre-wrap; }
-  .price { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-  .price .card { margin-top: 0; }
-  .price .amt { font-size: 28px; font-weight: 700; }
-  #result { margin-top: 24px; }
+  input[type=text], input[type=email] { font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 11px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text); width: 100%; font-weight: 400;
+    transition: border-color .15s, box-shadow .15s; }
+  input[type=text]:focus, input[type=email]:focus { outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(79,70,229,.15); }
+  .check { display: flex; gap: 10px; align-items: center; font-weight: 500; }
+  .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+  button, .btn { font: inherit; font-weight: 700; color: var(--accent-ink); border: 0; border-radius: 12px;
+    padding: 13px 20px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    justify-content: center; background: linear-gradient(135deg, var(--accent), #7c3aed);
+    box-shadow: 0 8px 20px -8px rgba(79,70,229,.7); transition: transform .12s, box-shadow .12s; }
+  button:hover, .btn:hover { transform: translateY(-1px); box-shadow: 0 12px 26px -10px rgba(79,70,229,.8); }
+  form > button { width: 100%; }
+  .small { font-size: 13.5px; color: var(--muted); }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); box-shadow: none; }
+  button[disabled] { opacity: .6; cursor: wait; transform: none; }
+  .err { color: var(--red); } .ok { color: var(--green); font-weight: 600; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  /* Results */
+  #result { margin-top: 22px; }
   #result:empty { display: none; }
-  .verdict { border-radius: 12px; padding: 18px; }
-  .verdict .big { font-size: 26px; font-weight: 700; display: block; }
+  #result h3 { font-size: 16px; margin: 20px 0 6px; }
+  .verdict { border-radius: 14px; padding: 18px; }
+  .verdict .big { font-size: 28px; font-weight: 800; display: block; letter-spacing: -.02em; }
+  .verdict.GREEN { background: var(--green-bg); } .verdict.GREEN .big { color: var(--green); }
+  .verdict.AMBER { background: var(--amber-bg); } .verdict.AMBER .big { color: var(--amber); }
+  .verdict.RED { background: var(--red-bg); } .verdict.RED .big { color: var(--red); }
   .verdict.UNKNOWN { background: var(--bg); border: 1px solid var(--line); }
-  .items { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 8px; }
-  .items li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .items { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 8px; }
+  .items li { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: var(--muted); }
   .dot.GREEN { background: var(--green); } .dot.AMBER { background: var(--amber); } .dot.RED { background: var(--red); }
-  .host { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; word-break: break-all; }
-  .err { color: var(--red); }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
-  button[disabled] { opacity: .6; cursor: wait; }
-  footer { margin: 64px 0 40px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
-  a { color: var(--accent); }
+  .host { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; word-break: break-all; }
+  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+    overflow-x: auto; font-size: 13.5px; white-space: pre-wrap; margin: 0; }
+
+  /* Sections */
+  section { padding: 76px 0 0; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+  @media (prefers-color-scheme: dark) { .eyebrow { color: #a5b4fc; } }
+  h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; letter-spacing: -.03em; margin: 0 0 14px; }
+  .intro { color: var(--muted); max-width: 640px; margin: 0 0 30px; font-size: 18px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 820px) { .grid3 { grid-template-columns: 1fr; } }
+  .grade { border-radius: var(--radius); padding: 22px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+    position: relative; overflow: hidden; }
+  .grade::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; }
+  .grade b { display: block; font-size: 22px; letter-spacing: -.02em; margin-bottom: 4px; }
+  .grade.g::before { background: var(--green); } .grade.g b { color: var(--green); }
+  .grade.a::before { background: var(--amber); } .grade.a b { color: var(--amber); }
+  .grade.r::before { background: var(--red); } .grade.r b { color: var(--red); }
+  .grade p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .why { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  @media (max-width: 820px) { .why { grid-template-columns: 1fr; gap: 20px; } }
+  .why p { margin: 0 0 14px; color: var(--muted); }
+  .grid3.stack { grid-template-columns: 1fr; gap: 12px; }
+  .limits-s { padding-top: 64px; }
+  .why h2, #full-report h2 { font-size: clamp(24px, 3vw, 32px); }
+  #full-report .checks { max-width: 760px; }
+  .note-card { padding: 0; overflow: hidden; }
+  .note-card .bar { display: flex; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .note-card .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .note-card pre { border: 0; border-radius: 0; background: transparent; padding: 18px; }
+  .full { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  @media (max-width: 880px) { .full { grid-template-columns: 1fr; gap: 24px; } }
+  .checks { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 10px; }
+  .checks li { display: flex; gap: 12px; align-items: flex-start; }
+  .checks li::before { content: "\2713"; flex: none; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center;
+    font-size: 13px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--accent-2), var(--accent)); margin-top: 2px; }
+  .free-tag { display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--green); background: var(--green-bg); padding: 3px 10px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+
+  /* Tip */
+  .tip { margin-top: 28px; display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    border-radius: var(--radius); padding: 20px 24px; background: linear-gradient(135deg, #fff7d6, #ffe7b8); color: #3b2a00; }
+  .tip[hidden] { display: none; }
+  .tip p { margin: 0; max-width: 560px; } .tip b { font-size: 18px; }
+  .btn.coffee { background: #1f1300; color: #ffdd57; box-shadow: none; }
+
+  /* Studio CTA */
+  .studio { margin: 84px 0 0; border-radius: 24px; padding: 40px; color: #fff; position: relative; overflow: hidden;
+    display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    background: radial-gradient(600px 300px at 100% 0%, rgba(168,85,247,.55), transparent 60%),
+      radial-gradient(500px 300px at 0% 100%, rgba(6,182,212,.45), transparent 60%), var(--ink); }
+  .studio .by { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #a5f3fc; margin: 0 0 8px; }
+  .studio h2 { color: #fff; margin: 0 0 6px; font-size: clamp(26px, 4vw, 36px); }
+  .studio p.s { margin: 0; color: #c7cdf0; font-size: 18px; }
+  .studio .btn { background: #fff; color: var(--ink); box-shadow: 0 10px 30px -10px rgba(255,255,255,.5); font-size: 17px; padding: 15px 24px; }
+
+  .report { padding-top: 56px; }
+  .report[hidden] { display: none; }
+  .rhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+    background: var(--ink); color: #eef1fb; border-radius: var(--radius); padding: 24px 28px; }
+  .rhead h2 { color: #fff; margin: 4px 0 0; font-size: clamp(22px, 3vw, 30px); }
+  .rhead .eyebrow { color: #a5f3fc; margin: 0; }
+  .rhead .meta { color: #b9c0dd; font-size: 14px; text-align: right; }
+  .rhead button { background: #fff; color: var(--ink); box-shadow: none; margin-top: 8px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  @media (max-width: 820px) { .tiles { grid-template-columns: 1fr; } }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .tile .lbl { font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .tile .val { font-size: 40px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin-top: 4px; }
+  .tile .sub { color: var(--muted); font-size: 14px; }
+  .g-A, .g-B, .q-GREEN { color: var(--green); } .g-C, .q-AMBER { color: var(--amber); } .g-D, .g-F, .q-RED { color: var(--red); }
+  .counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .counts div { text-align: center; border-radius: 8px; padding: 6px 0; font-size: 12px; color: #fff; }
+  .counts b { display: block; font-size: 20px; }
+  .rsec { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; margin-top: 14px; }
+  .rsec h3 { margin: 0 0 10px; font-size: 19px; letter-spacing: -.01em; }
+  .rsec p { margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 13px; padding: 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl { overflow-x: auto; }
+  .sev { display: inline-block; min-width: 64px; text-align: center; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 700; color: #fff; }
+  .Critical { background: #7f1d1d; } .High { background: #d93025; } .Medium { background: #c27400; } .Low { background: #4f6b8a; } .Info { background: #8a96a3; }
+  .st-ok { color: var(--green); font-weight: 700; } .st-warn { color: var(--amber); font-weight: 700; }
+  .st-bad { color: var(--red); font-weight: 700; } .st-na { color: var(--muted); font-weight: 700; }
+  .fixes { display: grid; gap: 12px; }
+  .fixitem { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; }
+  .fixitem .t { font-weight: 700; } .fixitem pre { margin-top: 8px; }
+  .road { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  @media (max-width: 820px) { .road { grid-template-columns: 1fr; } }
+  .road div { border-top: 3px solid var(--accent); padding-top: 8px; font-size: 14.5px; color: var(--muted); }
+  .road b { display: block; color: var(--text); }
+  .kv td:first-child { color: var(--muted); width: 40%; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
+  @media print {
+    body { background: #fff; font-size: 12px; }
+    .hero, main > :not(#report), footer { display: none !important; }
+    .report { padding-top: 0; } .rhead button { display: none; }
+    .rhead { background: #12344d !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .rsec, .tile { break-inside: avoid; box-shadow: none; }
+    .sev, .counts div { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  .now { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: start; }
+  @media (max-width: 880px) { .now { grid-template-columns: 1fr; gap: 24px; } }
+  .now h2 { font-size: clamp(24px, 3vw, 32px); }
+  .now p { color: var(--muted); margin: 0 0 14px; }
+  .timeline { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 12px; }
+  .timeline li { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; color: var(--muted); font-size: 15.5px; }
+  .timeline b { color: var(--text); display: block; font-size: 14px; }
+  .post { display: block; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); transition: border-color .15s; }
+  .post:hover { border-color: var(--accent); }
+  .post .who { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .post .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, #f6821f, #fbad41); }
+  .post .nm { font-weight: 700; line-height: 1.2; } .post .hd { color: var(--muted); font-size: 14px; }
+  .post .x { margin-left: auto; font-weight: 800; font-size: 18px; }
+  .post p { color: var(--text); margin: 0 0 10px; font-size: 15.5px; }
+  .post .meta { color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 12px; }
+  .sources { font-size: 13.5px; color: var(--muted); }
+  .limits { margin-top: 64px; }
+  .limits summary { cursor: pointer; font-weight: 700; }
+  footer { margin: 40px 0 36px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px;
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  footer a { font-weight: 600; }
+  footer [hidden] { display: none; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <p class="kicker">Free check for small businesses, clinics and law firms</p>
-    <h1>Is your business quantum-safe?</h1>
-    <p class="lead">Find out in two minutes whether your website, client portal and email use the new
-      encryption that future quantum computers can't break. You get a simple Green, Amber or Red answer,
-      and a ready-to-send note telling your IT person or web host exactly what to switch on.</p>
-  </header>
-
-  <div class="card" id="check">
-    <form id="f">
-      <label>Business name <span>(optional, used in your report)</span>
-        <input type="text" id="business" placeholder="Sharma Dental Clinic" maxlength="80"></label>
-      <label>Website
-        <input type="text" id="website" placeholder="sharmadental.in" required autocomplete="url" inputmode="url"></label>
-      <label>Client or patient portal <span>(optional)</span>
-        <input type="text" id="portal" placeholder="portal.sharmadental.in"></label>
-      <label class="check"><input type="checkbox" id="mail" checked> Also check my email server</label>
-      <button type="submit">Check my business</button>
-      <p class="small">Takes about 10 seconds. We only look at what anyone on the internet can see:
-        how your site sets up its secure connection. Nothing is stored.</p>
-    </form>
-    <div id="result" aria-live="polite"></div>
+<div class="hero">
+  <div class="wrap">
+    <nav class="nav">
+      <a class="brand" href="/"><i></i>Quantum-Safe Check</a>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <h1>Is your business <em>quantum-safe?</em></h1>
+        <p class="lead">Find out whether your website and client portal use the new
+          encryption that future quantum computers can't break. You get a simple Green, Amber or Red answer,
+          and a ready-to-send note telling your IT person or web host exactly what to switch on.</p>
+      </div>
+      <div class="card" id="check">
+        <h2 class="c">Run your free quantum-safety check</h2>
+        <p class="sub">Enter your website. Your grade and full security report appear on this page.</p>
+        <form id="f">
+          <label>Website
+            <input type="text" id="website" placeholder="example.com" required autocomplete="url" inputmode="url"></label>
+          <label>Business name <span>(optional, used in your report)</span>
+            <input type="text" id="business" placeholder="Your Business Name" maxlength="80"></label>
+          <label>Login page <span>(optional: where your clients or patients sign in, e.g. login.example.com)</span>
+            <input type="text" id="portal" placeholder="login.example.com"></label>
+          <button type="submit">Check my business</button>
+          <p class="small" style="margin:0">Takes about 30 seconds. We only look at what anyone on the internet can see:
+            how your site sets up its secure connection, and your domain's public settings.</p>
+        </form>
+        <div id="result" aria-live="polite"></div>
+      </div>
+    </div>
   </div>
-
-  <h2>Why it matters, in one paragraph</h2>
-  <p>Criminals and spy agencies can record your encrypted internet traffic today and keep it until
-    quantum computers are strong enough to unlock it, perhaps within the next decade. This is called
-    "harvest now, decrypt later". Patient records, legal files, contracts, ID documents and passwords
-    that still matter in a few years are at risk, even though nobody can read them today. The fix is a
-    newer kind of encryption that Chrome, Safari, Edge and Firefox already use. It only needs to be
-    switched on at your end, usually a one-off update by your web host or IT person.</p>
-
-  <h2>What your grade means</h2>
-  <div class="grades">
-    <div class="grade g"><b>Green</b>You're quantum-safe. Visitors' connections already use the new encryption.</div>
-    <div class="grade a"><b>Amber</b>Modern encryption, but not quantum-safe yet. Usually a small update to fix.</div>
-    <div class="grade r"><b>Red</b>Old encryption only. Needs attention now, quantum computers or not.</div>
-  </div>
-
-  <h2>What you get</h2>
-  <ol class="steps">
-    <li>A grade for each address you entered, in plain English.</li>
-    <li>A short explanation you can share with partners or staff.</li>
-    <li>A ready-to-send fix note for your IT person or web host, matched to what your site runs on
-      (for example nginx, Apache, Cloudflare or shared hosting).</li>
-  </ol>
-  <pre>Subject: Please turn on quantum-safe encryption for Sharma Dental Clinic
-
-Hi, we ran a security check on our online services. sharmadental.in is not yet using
-quantum-safe encryption (the hybrid post-quantum key exchange X25519MLKEM768 in TLS 1.3,
-which Chrome, Edge, Firefox and Safari already use). Could you please turn it on?
-  1. Upgrade the server's OpenSSL to version 3.5 or newer ...
-  2. ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1; ...</pre>
-
-  <h2 id="pricing">Need more than the free check?</h2>
-  <div class="price">
-    <div class="card"><div class="amt">Free</div><p>Grade, explanation and fix note for your website and portal, plus who runs your email.</p></div>
-    <div class="card"><div class="amt"><span class="js-price">₹999</span></div><p>Full security report (3-page PDF)
-      on your website and email: encryption and quantum readiness, certificate, security settings, email
-      spoofing protection, and a prioritised fix plan your IT person can follow. Delivered within 2 working days. <a href="/sample-report.pdf" target="_blank" rel="noopener">See a sample report</a>.</p>
-      <a class="btn" id="full" href="https://rzp.io/rzp/8fCygBq" target="_blank" rel="noopener">Get the full report for <span class="js-price">₹999</span></a></div>
-    <div class="card"><div class="amt">Quarterly</div><p>We re-check your addresses every three months
-      and tell you if anything changes, so you stay green as standards move.</p></div>
-  </div>
-
-  <h2>Honest limits</h2>
-  <p class="small">The check offers your server the same quantum-safe option that current browsers do and
-    records what it picks. It only looks at what is reachable from the internet. It can't see inside your
-    network, your other software, or how your data is stored. Sites served through Cloudflare are recognised
-    from their address, since Cloudflare turns quantum-safe encryption on for everyone. Mail servers can't be
-    tested from a website, so the free check only tells you who runs your email; the full report checks it.</p>
-
-  <footer>Quantum-Safe Check</footer>
 </div>
+
+<main class="wrap">
+  <section id="report" class="report" hidden></section>
+
+  <section class="why">
+    <div>
+      <h2>Harvest now, decrypt later</h2>
+      <p>Criminals and spy agencies can record your encrypted internet traffic today and keep it until
+        quantum computers are strong enough to unlock it, perhaps within the next decade. This is called
+        "harvest now, decrypt later". Patient records, legal files, contracts, ID documents and passwords
+        that still matter in a few years are at risk, even though nobody can read them today. The fix is a
+        newer kind of encryption that Chrome, Safari, Edge and Firefox already use. It only needs to be
+        switched on at your end, usually a one-off update by your web host or IT person.</p>
+    </div>
+    <div>
+      <h2>What Green, Amber and Red mean</h2>
+      <div class="grid3 stack">
+        <div class="grade g"><b>Green</b><p>You're quantum-safe. Visitors' connections already use the new encryption.</p></div>
+        <div class="grade a"><b>Amber</b><p>Modern encryption, but not quantum-safe yet. Usually a small update to fix.</p></div>
+        <div class="grade r"><b>Red</b><p>Old encryption only. Needs attention now, quantum computers or not.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="now" id="why-now">
+    <div>
+      <h2>The world is moving to post-quantum cryptography (PQC)</h2>
+      <p>"Quantum-safe" is the plain name for post-quantum cryptography (PQC): encryption standardised by NIST in
+        2024 (FIPS 203, 204 and 205) that is designed to resist attacks from quantum computers. Governments and the
+        largest technology companies are now urging every organisation to adopt it as soon as possible.</p>
+      <ul class="timeline">
+        <li><b>August 2024</b>NIST publishes the first post-quantum standards, including ML-KEM (FIPS 203), the
+          key exchange this check looks for.</li>
+        <li><b>June 2026</b>U.S. Executive Order 14412, "Securing the Nation Against Advanced Cryptographic Attacks",
+          accelerates the national transition to post-quantum cryptography.</li>
+        <li><b>2 December 2026</b>The Office of the National Cyber Director, NSA and CISA state that frontier AI models
+          have solved previously unsolved mathematical problems, with real implications for the cryptographic systems
+          that secure communications and digital infrastructure.</li>
+        <li><b>3 December 2026</b>Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle jointly
+          back the guidance and urge organisations to migrate to the NIST PQC standards.</li>
+      </ul>
+      <p class="sources">Sources: <a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities"
+        target="_blank" rel="noopener">CISA joint statement</a> &middot;
+        <a href="https://x.com/Cloudflare/status/2128331729010115041" target="_blank" rel="noopener">Industry joint statement</a> &middot;
+        <a href="https://csrc.nist.gov/projects/post-quantum-cryptography" target="_blank" rel="noopener">NIST PQC project</a></p>
+    </div>
+    <a class="post" href="https://x.com/Cloudflare/status/2128331729010115041" target="_blank" rel="noopener"
+      aria-label="Cloudflare's post on X with the industry joint statement">
+      <div class="who"><span class="av">C</span><div><div class="nm">Cloudflare</div><div class="hd">@Cloudflare</div></div><span class="x">&#120143;</span></div>
+      <p><b>Joint statement from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle on transition
+        to post-quantum cryptography:</b></p>
+      <p>We strongly support the guidance issued by the U.S. government urging organizations to move to the algorithms in
+        the National Institute of Standards and Technology (NIST) Post-Quantum Cryptography (PQC) standards and to
+        accelerate the migration as soon as possible. We are working to support organizations and governments in
+        implementing this change across the Internet.</p>
+      <div class="meta">3 December 2026 &middot; View on X &rarr;</div>
+    </a>
+  </section>
+
+  <section id="full-report">
+    <div>
+      <h2>What your free check includes</h2>
+      <ul class="checks">
+        <li>A Green, Amber or Red grade for your website and login page.</li>
+        <li>A short explanation you can share with partners or staff.</li>
+        <li>A ready-to-send note for your IT person or web host listing the exact fixes for what the scan found,
+          with steps matched to the server software your site shows (for example nginx, Apache or IIS).</li>
+        <li>A full security report on your website and your domain's email settings: encryption and quantum readiness,
+          certificate, security settings, protection against email spoofing (SPF, DMARC, DKIM), and a prioritised
+          fix plan your IT person can follow.
+          Shown on this page, ready to print or save as PDF.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="tip js-coffee" hidden>
+    <p><b>Support this free service</b><br>The full report is free. If you found it valuable, you are welcome to
+      contribute an amount of your choice.</p>
+    <a class="btn coffee js-coffee-link" href="#" target="_blank" rel="noopener">&#127829; Buy me a pizza</a>
+  </div>
+
+  <div class="studio">
+    <div>
+      <p class="by">Powered by Studio Ra Hu</p>
+      <h2>Built in days with AI.</h2>
+      <p class="s">Want one for your business? See a free demo first.</p>
+    </div>
+    <a class="btn" href="https://studiorahu.vercel.app/?utm_source=quantum-safe-check&amp;utm_medium=referral&amp;utm_campaign=free-demo"
+      target="_blank" rel="noopener">Get a free demo &rarr;</a>
+  </div>
+
+  <section class="limits-s">
+    <h2 style="font-size:24px">What this check can't see</h2>
+    <p class="small">The check offers your server the same quantum-safe option that current browsers do and
+      records what it picks. It only looks at what is reachable from the internet. It can't see inside your
+      network, your other software, or how your data is stored. Sites served through Cloudflare are recognised
+      from their address, since Cloudflare turns quantum-safe encryption on for everyone. Mail servers can't be
+      tested from a website, so the report checks your domain's email settings in DNS (SPF, DMARC, DKIM, MTA-STS),
+      not the mail server's own encryption.</p>
+  </section>
+
+  <footer>
+    <span>&copy; Quantum-Safe Check</span>
+    <span>Powered by <a href="https://studiorahu.vercel.app/?utm_source=quantum-safe-check&amp;utm_medium=referral&amp;utm_campaign=footer"
+      target="_blank" rel="noopener">Studio Ra Hu</a><span class="js-coffee" hidden> &middot;
+      <a class="js-coffee-link" href="#" target="_blank" rel="noopener">Buy me a pizza</a></span></span>
+  </footer>
+</main>
 <script>
-  // Price and payment page for the full report: change them here only.
-  var PRICE = "₹999";
-  var PAYMENT_URL = "https://rzp.io/rzp/8fCygBq";
+  // "Buy me a pizza" tip link (pay-what-you-like page). Leave empty to hide the tip boxes.
+  var COFFEE_URL = "https://rzp.io/rzp/mZf9zfJ";
 
   var $ = function (id) { return document.getElementById(id); };
-  $("full").href = PAYMENT_URL;
-  Array.prototype.forEach.call(document.querySelectorAll(".js-price"), function (el) { el.textContent = PRICE; });
+  if (COFFEE_URL) {
+    Array.prototype.forEach.call(document.querySelectorAll(".js-coffee-link"), function (el) { el.href = COFFEE_URL; });
+    Array.prototype.forEach.call(document.querySelectorAll(".js-coffee"), function (el) { el.hidden = false; });
+  }
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -167,12 +384,23 @@ which Chrome, Edge, Firefox and Safari already use). Could you please turn it on
     });
   }
   var LABEL = { GREEN: "Green", AMBER: "Amber", RED: "Red", UNKNOWN: "Couldn't check" };
-  var ROLE = { website: "Website", portal: "Customer portal", mail: "Email" };
+  var ROLE = { website: "Website", portal: "Login page", mail: "Email" };
   var ITEM = {
     GREEN: "Quantum-safe. Visitors' browsers are using the new encryption.",
     AMBER: "Modern encryption, but not quantum-safe yet.",
     RED: "Old encryption only. Needs updating."
   };
+
+  var lastNote = "";
+  function copyNote(btn) {
+    var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = btn.dataset.label || "Copy the note"; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(lastNote).then(done, function () { fallbackCopy(); done(); });
+    else { fallbackCopy(); done(); }
+  }
+  function fallbackCopy() {
+    var t = document.createElement("textarea"); t.value = lastNote; document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); } catch (_) { /* ignore */ } document.body.removeChild(t);
+  }
 
   function render(d) {
     var h = '<div class="verdict ' + d.grade + '"><span class="big">' + LABEL[d.grade] + '</span>' + esc(d.headline) + '</div>';
@@ -181,7 +409,7 @@ which Chrome, Edge, Firefox and Safari already use). Could you please turn it on
       var text;
       if (r.role === "mail") {
         text = (r.provider ? "Your email is run by " + esc(r.provider) + ". " : "") +
-          "Email servers can't be tested from a website. The full report checks them.";
+          "Its protection against spoofing is covered in the full report below.";
       } else if (r.grade === "UNKNOWN") {
         text = "Couldn't check: " + esc(r.error) + ".";
       } else {
@@ -193,37 +421,120 @@ which Chrome, Edge, Firefox and Safari already use). Could you please turn it on
         esc(r.host) + '</span><br>' + text + '</li>';
     });
     h += '</ul><h3>Why this matters</h3><p>' + esc(d.explainer) + '</p>';
-    if (d.fixNote) {
-      h += '<h3>Send this to your IT person or web host</h3><p class="small">Copy it into an email or WhatsApp. ' +
-        'It tells them exactly what to change.</p><pre id="note">' + esc(d.fixNote) + '</pre>' +
-        '<div class="row"><button type="button" class="secondary" id="copy">Copy message</button></div>';
-    }
-    h += '<div class="card" style="margin-top:20px"><b>Want the full picture?</b> The full report checks your certificate, ' +
-      'email spoofing protection, security settings and more, with a prioritised fix plan (3-page PDF). ' +
-      '<div class="row" style="margin-top:10px"><a class="btn" href="' + PAYMENT_URL + '" target="_blank" rel="noopener">Get the full report for ' +
-      PRICE + '</a> <a href="/sample-report.pdf" target="_blank" rel="noopener">See a sample</a></div></div>';
+    if (d.fixNote) h += '<div class="row" style="justify-content:space-between;margin-top:14px">' +
+      '<h3 style="margin:0">Send this to your IT person or web host</h3>' +
+      '<button type="button" id="copy-top" data-label="Copy message">Copy message</button></div>' +
+      '<pre id="note">' + esc(d.fixNote) + '</pre>';
     $("result").innerHTML = h;
-    if ($("copy")) $("copy").onclick = function () {
-      navigator.clipboard.writeText(d.fixNote).then(function () { $("copy").textContent = "Copied"; });
-    };
+    lastNote = d.fixNote || "";
+    if ($("copy-top")) $("copy-top").onclick = function () { copyNote(this); };
     $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  var SEVS = ["Critical", "High", "Medium", "Low", "Info"];
+  var QLABEL = { GREEN: ["Green", "Quantum-safe key exchange in use"], AMBER: ["Amber", "Modern, but not quantum-safe yet"],
+    RED: ["Red", "Outdated encryption"], UNKNOWN: ["Not assessed", "Could not be assessed"] };
+  var STCLS = { "Good": "st-ok", "Improve": "st-warn", "Action needed": "st-bad", "Not checked": "st-na" };
+  var WHEN = { Critical: "Immediately", High: "This week", Medium: "This month", Low: "Next quarter", Info: "When convenient" };
+
+  function renderReport(r, business, results) {
+    var f = r.facts || {}, c = f.cert || {}, v = f.tlsVersions || {}, pq = f.pq || {};
+    var n = {}; SEVS.forEach(function (s) { n[s] = r.findings.filter(function (x) { return x.sev === s; }).length; });
+    var date = new Date(r.checkedAt);
+    var h = '<div class="rhead"><div><p class="eyebrow">Security &amp; Quantum-Readiness Assessment</p><h2>' +
+      esc(business || r.domain) + '</h2></div><div class="meta">' + esc(r.domain) + '<br>' +
+      esc(date.toLocaleString(undefined, { dateStyle: "long", timeStyle: "short" })) +
+      '<br><button type="button" id="print">Print or save as PDF</button></div></div>';
+    var q = QLABEL[r.quantum] || QLABEL.UNKNOWN;
+    h += '<div class="tiles"><div class="tile"><div class="lbl">Overall security grade</div><div class="val g-' + r.grade + '">' +
+      r.grade + '</div><div class="sub">Score ' + r.score + ' / 100</div></div>' +
+      '<div class="tile"><div class="lbl">Quantum readiness</div><div class="val q-' + r.quantum + '">' + q[0] +
+      '</div><div class="sub">' + q[1] + '</div></div>' +
+      '<div class="tile"><div class="lbl">Findings by severity</div><div class="counts">' +
+      '<div class="High"><b>' + (n.Critical + n.High) + '</b>Critical/High</div><div class="Medium"><b>' + n.Medium +
+      '</b>Medium</div><div class="Low"><b>' + n.Low + '</b>Low</div><div class="Info"><b>' + n.Info + '</b>Info</div></div></div></div>';
+    if (results && results.length) h += '<div class="rsec"><h3>Addresses checked</h3><ul class="items" style="margin:0">' +
+      results.map(function (x) {
+        var t = x.grade === "UNKNOWN" ? "Couldn't check: " + esc(x.error) + "." : ITEM[x.grade];
+        if (x.viaCloudflare) t += " (Served through Cloudflare, which turns this on for everyone.)";
+        if (x.pqSupported && !x.pqDefault) t += " It's installed but switched off by default. A one-line settings change.";
+        return '<li><span class="dot ' + x.grade + '"></span><b>' + ROLE[x.role] + '</b> <span class="host">' + esc(x.host) +
+          '</span> &middot; ' + LABEL[x.grade] + '<br>' + t + '</li>'; }).join("") + '</ul></div>';
+    h += '<div class="rsec"><h3>Executive summary</h3><p>' + esc(r.summary) + '</p></div>';
+    h += '<div class="rsec"><h3>Scorecard</h3><div class="tbl"><table><tr><th>Area</th><th>Status</th><th>What we looked at</th></tr>' +
+      r.scorecard.map(function (x) { return '<tr><td>' + esc(x.area) + '</td><td class="' + STCLS[x.status] + '">' + esc(x.status) +
+        '</td><td>' + esc(x.looked) + '</td></tr>'; }).join("") + '</table></div></div>';
+    h += '<div class="rsec"><h3>Findings</h3><div class="tbl"><table><tr><th>#</th><th>Severity</th><th>Area</th><th>Finding</th><th>Evidence</th></tr>' +
+      (r.findings.length ? r.findings.map(function (x, i) {
+        return '<tr><td>' + (i + 1) + '</td><td><span class="sev ' + x.sev + '">' + x.sev + '</span></td><td>' + esc(x.area) +
+          '</td><td><b>' + esc(x.title) + '</b></td><td>' + esc(x.evidence) + '</td></tr>'; }).join("")
+        : '<tr><td colspan="5">No issues found.</td></tr>') + '</table></div></div>';
+    var on = function (k) { return k + " " + (v[k] ? "on" : "off"); };
+    var kv = function (rows) { return rows.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td></tr>'; }).join(""); };
+    h += '<div class="rsec"><h3>Technical detail</h3><div class="two"><div class="tbl"><table class="kv">' + kv([
+      ["Protocols", Object.keys(v).length ? ["TLS 1.3", "TLS 1.2", "TLS 1.1", "TLS 1.0"].filter(function (k) { return k in v; }).map(on).join(", ") : "not assessed"],
+      ["Weak cipher suites accepted", (f.weakSuites || []).join(", ") || "none found"],
+      ["Key exchange", pq.group || "n/a"],
+      ["Quantum-safe option", pq.pqDefault ? "preferred" : pq.pqSupported ? "supported, not preferred" : "not offered"],
+      ["Server software", pq.software || (f.headers || {}).server || "not disclosed"],
+      ["HTTP to HTTPS", f.httpRedirect || "n/a"],
+      ["HSTS", (f.headers || {}).hsts || "not set"]]) + '</table></div><div class="tbl"><table class="kv">' + kv([
+      ["Certificate issuer", c.issuer || "n/a"],
+      ["Key", c.keyType ? c.keyType + (c.keyBits ? " " + c.keyBits + "-bit" : "") : "n/a"],
+      ["Signature hash", c.sigHash || "n/a"],
+      ["Valid until", c.notAfter ? new Date(c.notAfter).toLocaleDateString(undefined, { dateStyle: "medium" }) + (c.daysLeft != null ? " (" + c.daysLeft + " days)" : "") : "n/a"],
+      ["Trusted by browsers", c.trusted || "n/a"],
+      ["Mail provider", f.mailProvider || "n/a"],
+      ["SPF / DMARC", (f.spf ? "present" : "missing") + " / " + (f.dmarcPolicy ? "p=" + f.dmarcPolicy : "missing")],
+      ["DKIM selectors found", (f.dkim || []).join(", ") || "none found"],
+      ["MTA-STS / TLS-RPT", (f.mtaSts ? "yes" : "no") + " / " + (f.tlsRpt ? "yes" : "no")],
+      ["DNSSEC / CAA", (f.dnssec ? "yes" : "no") + " / " + (f.caa ? "yes" : "no")]]) + '</table></div></div></div>';
+    if (lastNote) h += '<div class="rsec" id="it-note"><div class="row" style="justify-content:space-between">' +
+      '<h3 style="margin:0">Send this to your IT person or web host</h3>' +
+      '<button type="button" id="copy" data-label="Copy message">Copy message</button></div>' +
+      '<p class="small" style="margin:6px 0 12px">Paste it into an email or WhatsApp. It lists every fix the scan found, ' +
+      'most urgent first, with the exact settings to change.</p><pre id="note">' + esc(lastNote) + '</pre></div>';
+    var seen = {}, fixes = r.findings.filter(function (x) {
+      if (!x.fix || seen[x.title]) return false; seen[x.title] = 1; return true; });
+    h += '<div class="rsec"><h3>Prioritised remediation plan</h3><div class="fixes">' + (fixes.length ? fixes.map(function (x, i) {
+      return '<div class="fixitem"><span class="t">' + (i + 1) + '. ' + esc(x.title) + '</span> <span class="sev ' + x.sev + '">' + x.sev +
+        '</span> <span class="small">' + WHEN[x.sev] + '</span><div>' + esc(x.fix) + '</div>' +
+        (x.snippet ? '<pre>' + esc(x.snippet) + '</pre>' : '') + '</div>'; }).join("")
+      : '<p>No changes required. Keep certificates auto-renewing and re-check quarterly.</p>') + '</div></div>';
+    h += '<div class="rsec"><h3>Quantum-readiness roadmap</h3><div class="road">' + r.roadmap.map(function (x) {
+      return '<div><b>' + esc(x[0]) + '</b>' + esc(x[1]) + '</div>'; }).join("") + '</div></div>';
+    h += '<div class="rsec"><h3>Scope and method</h3><p class="small">External, non-intrusive assessment of ' + esc(r.domain) +
+      ' from the public internet using only standard requests: TLS handshakes (abandoned before any data exchange), ' +
+      'ordinary HTTPS page requests and public DNS lookups. No login, exploitation or load testing was performed. ' +
+      'Internal systems, application code and staff practices are out of scope.' +
+      (r.notChecked.length ? ' <b>Not checked:</b> ' + esc(r.notChecked.join(" ")) : '') +
+      ' Benchmarks: NIST SP 800-52 Rev. 2, NIST FIPS 203 (ML-KEM), NIST IR 8547, Mozilla TLS guidelines, ' +
+      'RFC 7489 (DMARC), RFC 8461 (MTA-STS), RFC 8996.</p></div>';
+    $("report").innerHTML = h;
+    $("report").hidden = false;
+    $("print").onclick = function () { window.print(); };
+    if ($("copy")) $("copy").onclick = function () { copyNote(this); };
   }
 
   $("f").addEventListener("submit", function (e) {
     e.preventDefault();
     var btn = $("f").querySelector("button[type=submit]");
     btn.disabled = true; btn.textContent = "Checking...";
-    $("result").innerHTML = "";
+    $("result").innerHTML = '<p class="small">Running the full assessment. This takes up to 30 seconds, then your report appears below.</p>';
+    $("report").hidden = true; $("report").innerHTML = "";
+    var business = $("business").value;
     fetch("/api/check", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        business: $("business").value, website: $("website").value,
-        portal: $("portal").value, mail: $("mail").checked
-      })
+      body: JSON.stringify({ business: business, website: $("website").value, portal: $("portal").value })
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (d.error) { $("result").innerHTML = '<p class="err">' + esc(d.error) + '</p>'; return; }
-      render(d);
+      lastNote = d.fixNote || "";
+      if (d.report) {
+        $("result").innerHTML = "";
+        renderReport(d.report, business, d.results);
+        $("report").scrollIntoView({ behavior: "smooth", block: "start" });
+      } else render(d);
     }).catch(function () {
       $("result").innerHTML = '<p class="err">The check didn\'t go through. Please try again in a moment.</p>';
     }).finally(function () { btn.disabled = false; btn.textContent = "Check my business"; });
