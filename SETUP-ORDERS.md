@@ -47,7 +47,7 @@ The old `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` secrets are no longer used a
 
 ## 4. Cloudflare: give the website the token
 
-Cloudflare dashboard → **Workers & Pages** → **quantum-safe-check** → **Settings** → **Variables and Secrets**
+Cloudflare dashboard → **Workers & Pages** → **pqc-readiness-scanner** → **Settings** → **Variables and Secrets**
 → **Add** → type **Secret**, name `GITHUB_TOKEN`, value the token from step 2 → **Deploy**.
 
 ## 5. Test it
