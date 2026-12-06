@@ -328,9 +328,9 @@ function checkQuantum(ctx, pq) {
   }
 }
 
-async function getPage(url) {
+async function getPage(url, redirect = "manual") {
   try {
-    const r = await withTimeout(fetch(url, { method: "GET", redirect: "manual",
+    const r = await withTimeout(fetch(url, { method: "GET", redirect,
       headers: { "user-agent": "QuantumSafeCheck-Report/2.0" } }), 8000);
     const h = {}; r.headers.forEach((v, k) => { h[k.toLowerCase()] = v; });
     try { await r.body?.cancel(); } catch (_) { /* ignore */ }
@@ -497,10 +497,11 @@ function summary(ctx, grade, qgrade) {
 export async function fullReport(domain, pqPromise) {
   const ctx = { domain, findings: [], facts: {}, notChecked: [], certDer: null,
     add(sev, area, title, evidence, fix = "", snippet = "") { this.findings.push({ sev, area, title, evidence, fix, snippet }); } };
-  const jobs = Promise.all([checkEmailDns(ctx), getPage(`http://${domain}/`), getPage(`https://${domain}/`)]);
+  const jobs = Promise.all([checkEmailDns(ctx), getPage(`http://${domain}/`), getPage(`https://${domain}/`),
+    getPage(`https://${domain}/`, "follow")]);
   const pq = await pqPromise;
   if (!pq.viaCloudflare) await checkTls(ctx);
-  const [, plain, https] = await jobs;
+  const [, plain, https, landed] = await jobs;
   if (pq.viaCloudflare) {
     ctx.facts.tlsVersions = { "TLS 1.3": true, "TLS 1.2": true };
     ctx.notChecked.push("Protocol versions, cipher suites and certificate details: the site is served through " +
@@ -509,7 +510,7 @@ export async function fullReport(domain, pqPromise) {
   }
   checkQuantum(ctx, pq);
   checkCert(ctx, https);
-  checkHttp(ctx, plain, https);
+  checkHttp(ctx, plain, landed.error ? https : landed);
   const findings = ctx.findings.sort((a, b) => SEV_ORDER.indexOf(a.sev) - SEV_ORDER.indexOf(b.sev) ||
     AREAS.indexOf(a.area) - AREAS.indexOf(b.area));
   const { score: pts, grade } = score(findings);
