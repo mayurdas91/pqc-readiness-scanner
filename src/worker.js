@@ -171,7 +171,9 @@ async function serverSoftware(host) {
     const r = await withTimeout(fetch(`https://${host}/`, { method: "HEAD", redirect: "manual",
       headers: { "user-agent": "QuantumSafeCheck/2.0" } }), 6000);
     const h = r.headers;
-    return [h.get("server") || "", h.get("cf-ray") ? "cf-ray" : "", h.get("x-amz-cf-id") ? "x-amz-cf" : "",
+    // cf-ray is left out: Cloudflare adds it to every response a Worker fetches, so it says nothing
+    // about the site (Cloudflare-hosted sites are already recognised from their address).
+    return [h.get("server") || "", h.get("x-amz-cf-id") ? "x-amz-cf" : "",
       h.get("x-powered-by") || ""].filter(Boolean).join(" ");
   } catch (_) { return ""; }
 }
