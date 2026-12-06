@@ -101,9 +101,6 @@
   .host { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; word-break: break-all; }
   pre { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
     overflow-x: auto; font-size: 13.5px; white-space: pre-wrap; margin: 0; }
-  .upsell { margin-top: 18px; border-radius: 14px; padding: 16px; display: grid; gap: 12px;
-    background: linear-gradient(135deg, rgba(79,70,229,.08), rgba(6,182,212,.08)); border: 1px solid rgba(79,70,229,.25); }
-  .upsell b { display: block; } .upsell span { color: var(--muted); font-size: 15px; }
 
   /* Sections */
   section { padding: 76px 0 0; }
@@ -255,8 +252,8 @@
           <label>Login page <span>(optional: where your clients or patients sign in, e.g. login.example.com)</span>
             <input type="text" id="portal" placeholder="login.example.com"></label>
           <button type="submit">Check my business</button>
-          <p class="small" style="margin:0">Takes about 20 seconds. We only look at what anyone on the internet can see:
-            how your site sets up its secure connection.</p>
+          <p class="small" style="margin:0">Takes about 30 seconds. We only look at what anyone on the internet can see:
+            how your site sets up its secure connection, and your domain's public settings.</p>
         </form>
         <div id="result" aria-live="polite"></div>
       </div>
@@ -424,9 +421,10 @@
         esc(r.host) + '</span><br>' + text + '</li>';
     });
     h += '</ul><h3>Why this matters</h3><p>' + esc(d.explainer) + '</p>';
-    if (d.fixNote) h += '<div class="upsell"><div><b>Your note for your IT person is ready</b><span>A ready-to-send ' +
-      'email listing every fix the scan found, plus your full security report.</span></div><div class="row">' +
-      '<button type="button" id="copy-top">Copy the note</button> <a href="#it-note">View note and report &darr;</a></div></div>';
+    if (d.fixNote) h += '<div class="row" style="justify-content:space-between;margin-top:14px">' +
+      '<h3 style="margin:0">Send this to your IT person or web host</h3>' +
+      '<button type="button" id="copy-top" data-label="Copy message">Copy message</button></div>' +
+      '<pre id="note">' + esc(d.fixNote) + '</pre>';
     $("result").innerHTML = h;
     lastNote = d.fixNote || "";
     if ($("copy-top")) $("copy-top").onclick = function () { copyNote(this); };
@@ -463,11 +461,6 @@
         return '<li><span class="dot ' + x.grade + '"></span><b>' + ROLE[x.role] + '</b> <span class="host">' + esc(x.host) +
           '</span> &middot; ' + LABEL[x.grade] + '<br>' + t + '</li>'; }).join("") + '</ul></div>';
     h += '<div class="rsec"><h3>Executive summary</h3><p>' + esc(r.summary) + '</p></div>';
-    if (lastNote) h += '<div class="rsec" id="it-note"><div class="row" style="justify-content:space-between">' +
-      '<h3 style="margin:0">Send this to your IT person or web host</h3>' +
-      '<button type="button" id="copy" data-label="Copy message">Copy message</button></div>' +
-      '<p class="small" style="margin:6px 0 12px">Paste it into an email or WhatsApp. It lists every fix the scan found, ' +
-      'most urgent first, with the exact settings to change.</p><pre id="note">' + esc(lastNote) + '</pre></div>';
     h += '<div class="rsec"><h3>Scorecard</h3><div class="tbl"><table><tr><th>Area</th><th>Status</th><th>What we looked at</th></tr>' +
       r.scorecard.map(function (x) { return '<tr><td>' + esc(x.area) + '</td><td class="' + STCLS[x.status] + '">' + esc(x.status) +
         '</td><td>' + esc(x.looked) + '</td></tr>'; }).join("") + '</table></div></div>';
@@ -496,6 +489,11 @@
       ["DKIM selectors found", (f.dkim || []).join(", ") || "none found"],
       ["MTA-STS / TLS-RPT", (f.mtaSts ? "yes" : "no") + " / " + (f.tlsRpt ? "yes" : "no")],
       ["DNSSEC / CAA", (f.dnssec ? "yes" : "no") + " / " + (f.caa ? "yes" : "no")]]) + '</table></div></div></div>';
+    if (lastNote) h += '<div class="rsec" id="it-note"><div class="row" style="justify-content:space-between">' +
+      '<h3 style="margin:0">Send this to your IT person or web host</h3>' +
+      '<button type="button" id="copy" data-label="Copy message">Copy message</button></div>' +
+      '<p class="small" style="margin:6px 0 12px">Paste it into an email or WhatsApp. It lists every fix the scan found, ' +
+      'most urgent first, with the exact settings to change.</p><pre id="note">' + esc(lastNote) + '</pre></div>';
     var seen = {}, fixes = r.findings.filter(function (x) {
       if (!x.fix || seen[x.title]) return false; seen[x.title] = 1; return true; });
     h += '<div class="rsec"><h3>Prioritised remediation plan</h3><div class="fixes">' + (fixes.length ? fixes.map(function (x, i) {
@@ -528,7 +526,7 @@
     fetch("/api/check", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ business: business, website: $("website").value, portal: $("portal").value, mail: true })
+      body: JSON.stringify({ business: business, website: $("website").value, portal: $("portal").value })
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (d.error) { $("result").innerHTML = '<p class="err">' + esc(d.error) + '</p>'; return; }
       lastNote = d.fixNote || "";

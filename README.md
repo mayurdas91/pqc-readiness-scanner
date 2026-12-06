@@ -2,12 +2,13 @@
 
 **"Is my business quantum-safe?"** A two-minute check for small businesses, clinics and law firms.
 
-Enter your website, client portal and mail server. You get:
+Enter your website and, optionally, your login page. You get:
 
-1. A **Green / Amber / Red** grade, in plain English.
+1. A **Green / Amber / Red** grade.
 2. A one-paragraph explanation of why it matters ("harvest now, decrypt later").
-3. A **ready-to-send fix note** for your IT person or web host, saying exactly what to switch on
-   (TLS 1.3 with hybrid post-quantum key exchange `X25519MLKEM768`), matched to what the site runs on.
+3. A **ready-to-send fix note** for your IT person or web host, listing the exact fixes the scan found
+   (including TLS 1.3 with hybrid post-quantum key exchange `X25519MLKEM768`), matched to what the site runs on.
+4. A **full security report**, shown on the page and printable or savable as PDF.
 
 See [sample_report.md](sample_report.md) for what a report looks like.
 
@@ -23,7 +24,7 @@ See [sample_report.md](sample_report.md) for what a report looks like.
 ### 1. The website (Cloudflare Workers, free plan)
 
 The landing page (`docs/index.html`) has the check built in. A visitor types their address, presses
-**Check my business**, and sees the grade, the explanation and a copyable fix note on the same page.
+**Check my business**, and the page scrolls to their full report, with the grade and a copyable fix note.
 Nothing is stored and visitors never leave the site.
 
 `src/worker.js` answers `POST /api/check`. It opens a plain TCP connection to the site's port 443 with
@@ -37,9 +38,8 @@ Limits of the website check (all shown to the visitor):
 
 * Workers can't open TCP connections to Cloudflare's own addresses, so a site served through Cloudflare
   is recognised from DNS and graded Green, because Cloudflare offers `X25519MLKEM768` to every visitor.
-* Workers can't use outgoing port 25, so for email the site only names the provider (from MX records).
-  Use the CLI for mail servers.
-* Certificate details aren't checked on the website; the grade covers TLS version and key exchange.
+* Workers can't use outgoing port 25, so for email the site checks the domain's email settings in DNS
+  (SPF, DMARC, DKIM, MTA-STS), not the mail server itself. Use the CLI for mail servers.
 
 To try it locally: `npx wrangler dev --var ALLOW_LOCAL:1` (which also allows `localhost:port` targets,
 for testing against `tests/testserver`).
@@ -70,8 +70,8 @@ security headers, version disclosure, email DNS (MX provider, SPF, DMARC, DKIM o
 MTA-STS, TLS-RPT), mail server STARTTLS and its encryption, CAA and DNSSEC. Anything it could not reach
 is listed in the report under "Not checked".
 
-**On the website:** the site has one scanner. It shows the instant grade and, below it, the full security
-report (overall grade, scorecard, findings, technical detail, prioritised fix plan with ready-to-paste settings,
+**On the website:** the site has one scanner. After a scan it shows the full security
+report (overall grade, scorecard, findings, technical detail, the note for the IT person, prioritised fix plan with ready-to-paste settings,
 roadmap), computed by `src/report.js` on the Worker. Visitors can print it or save it as PDF from the page. A
 Worker can't connect to Cloudflare-hosted sites or to mail servers on port 25, so those parts are listed under
 "Not checked" in the report.

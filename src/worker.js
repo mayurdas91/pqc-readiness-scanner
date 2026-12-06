@@ -1,6 +1,6 @@
 // Quantum-Safe Check: on-site checker (Cloudflare Worker, free plan).
 //
-// POST /api/check  {"business": "...", "website": "...", "portal": "...", "mail": true}
+// POST /api/check  {"business": "...", "website": "...", "portal": "..."}
 // -> also "report": the full security report (src/report.js), shown on the page.
 // -> {"grade", "headline", "explainer", "results": [...], "fixNote"}
 //

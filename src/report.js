@@ -434,7 +434,8 @@ async function checkEmailDns(ctx) {
   const dmSnip = `TXT  _dmarc.${d}  "v=DMARC1; p=quarantine; rua=mailto:dmarc@${d}; adkim=s; aspf=s"`;
   if (!dmarc.length) ctx.add("High", "Email security", "No DMARC policy",
     `Receivers have no instruction to reject mail spoofing @${d}; invoice and payment fraud risk.`,
-    "Publish DMARC, start at p=none to collect reports, then move to quarantine/reject.", dmSnip);
+    "Publish a DMARC record. Start with p=none to collect reports, then move to p=quarantine and p=reject.",
+    dmSnip.replace("p=quarantine", "p=none"));
   else {
     const pol = ((dmarc[0].match(/\bp=(\w+)/) || [])[1] || "none").toLowerCase();
     ctx.facts.dmarcPolicy = pol;

@@ -9,7 +9,7 @@ Not quantum-safe, and your encryption is out of date. This needs attention now, 
 ### What we checked
 
 - 🟠 **Website**: `example.com`. Modern encryption, but not quantum-safe yet.
-- 🟢 **Customer portal**: `portal.example.com`. Quantum-safe. Visitors' browsers are using the new encryption.
+- 🟢 **Login page**: `portal.example.com`. Quantum-safe. Visitors' browsers are using the new encryption.
 - 🔴 **Mail server**: `mx.example.com`. Old encryption only. Needs updating.
 
 ### Why this matters
@@ -62,4 +62,4 @@ Checked 2026-12-04 06:24 UTC with quantumcheck 2.0.0. The tool offers the same q
 
 ---
 
-**Want it done for you?** The full report (₹999) is a 3-page security review of your website and email with a prioritised fix plan. Quarterly re-checks keep you green as standards change. Ask us for it when you get in touch.
+**Want it done for you?** The full report is a free 3-page security review of your website and email with a prioritised fix plan, available on the Quantum-Safe Check website. Powered by Studio Ra Hu (https://studiorahu.vercel.app): book a free demo of AI-powered development for your business.
