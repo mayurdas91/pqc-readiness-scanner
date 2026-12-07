@@ -413,7 +413,17 @@ async function saveLead(db, body, x) {
     x.report ? x.report.grade : null, cleanEmail(body.email) || null, x.country || null).run();
 }
 
+// Daily clean-up (cron in wrangler.toml): delete lead records older than 12 months,
+// as promised on docs/data-policy.html.
+async function purgeOldLeads(db) {
+  await db.prepare(LEAD_TABLE).run();
+  await db.prepare("DELETE FROM leads WHERE created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-12 months')").run();
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    if (env.LEADS) ctx.waitUntil(purgeOldLeads(env.LEADS));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/check") {
