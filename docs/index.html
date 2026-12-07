@@ -30,12 +30,8 @@
 
   /* Hero */
   .hero { position: relative; overflow: hidden; color: #eef1fb; padding: 22px 0 120px;
-    background: radial-gradient(900px 480px at 85% -10%, rgba(79,70,229,.55), transparent 60%),
-      radial-gradient(700px 420px at 0% 110%, rgba(6,182,212,.35), transparent 60%), var(--ink); }
-  .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
-    background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
-    background-size: 44px 44px; mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 75%); }
+    background: linear-gradient(90deg, rgba(10,12,20,.55), rgba(10,12,20,.15) 60%, rgba(10,12,20,.25)),
+      url("hero-bg.jpg") center / cover no-repeat, #141414; }
   .nav { position: relative; display: flex; justify-content: space-between; align-items: center; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; color: #fff; text-decoration: none; }
   .brand i { width: 26px; height: 26px; border-radius: 8px; display: inline-block;
@@ -127,8 +123,15 @@
   .why p { margin: 0 0 14px; color: var(--muted); }
   .grid3.stack { grid-template-columns: 1fr; gap: 12px; }
   .limits-s { padding-top: 64px; }
-  .why h2, #full-report h2 { font-size: clamp(24px, 3vw, 32px); }
-  #full-report .checks { max-width: 760px; }
+  .why h2 { font-size: clamp(24px, 3vw, 32px); }
+  .prescan[hidden] { display: none !important; }
+  .includes { position: relative; margin-top: 56px; padding: 22px 26px; border-radius: 18px;
+    background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.35); color: #0b1020;
+    backdrop-filter: blur(6px); }
+  .includes h2 { text-align: center; font-size: 15px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 14px; color: #1b2240; }
+  .includes .checks { grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 0; font-size: 14.5px; line-height: 1.45; }
+    @media (max-width: 760px) { .includes .checks { grid-template-columns: 1fr; } }
+  .includes .checks li { justify-content: center; }
   .note-card { padding: 0; overflow: hidden; }
   .note-card .bar { display: flex; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
   .note-card .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
@@ -270,13 +273,21 @@
         <p class="powered"><a href="https://studiorahu.vercel.app/?utm_source=quantum-safe-check&amp;utm_medium=referral&amp;utm_campaign=form" target="_blank" rel="noopener">Powered by Studio Ra Hu</a></p>
       </div>
     </div>
+    <section class="includes" aria-labelledby="inc-h">
+      <h2 id="inc-h">What this free scan includes</h2>
+      <ul class="checks">
+        <li>A Green, Amber, or Red security grade for your webpage</li>
+        <li>A ready-to-send fix list for your IT team or web host</li>
+        <li>A printable security report with prioritised fixes</li>
+      </ul>
+    </section>
   </div>
 </div>
 
 <main class="wrap">
   <section id="report" class="report" hidden></section>
 
-  <section class="why">
+  <section class="why prescan">
     <div>
       <h2>Harvest now, decrypt later</h2>
       <p>Criminals and spy agencies can record your encrypted internet traffic today and keep it until
@@ -296,7 +307,7 @@
     </div>
   </section>
 
-  <section class="now" id="why-now">
+  <section class="now prescan" id="why-now">
     <div>
       <h2>The world is moving to post-quantum cryptography (PQC)</h2>
       <p>"Quantum-safe" is the plain name for post-quantum cryptography (PQC): encryption standardised by NIST in
@@ -329,22 +340,6 @@
         implementing this change across the Internet.</p>
       <div class="meta">3 December 2026 &middot; View on X &rarr;</div>
     </a>
-  </section>
-
-  <section id="full-report">
-    <div>
-      <h2>What your free check includes</h2>
-      <ul class="checks">
-        <li>A Green, Amber or Red grade for your website and login page.</li>
-        <li>A short explanation you can share with partners or staff.</li>
-        <li>A ready-to-send note for your IT person or web host listing the exact fixes for what the scan found,
-          with steps matched to the server software your site shows (for example nginx, Apache or IIS).</li>
-        <li>A full security report on your website and your domain's email settings: encryption and quantum readiness,
-          certificate, security settings, protection against email spoofing (SPF, DMARC, DKIM), and a prioritised
-          fix plan your IT person can follow.
-          Shown on this page, ready to print or save as PDF.</li>
-      </ul>
-    </div>
   </section>
 
   <div class="tip js-coffee" hidden>
@@ -545,6 +540,7 @@
       if (d.report) {
         $("result").innerHTML = "";
         renderReport(d.report, business, d.results);
+        Array.prototype.forEach.call(document.querySelectorAll(".prescan"), function (el) { el.hidden = true; });
         $("report").scrollIntoView({ behavior: "smooth", block: "start" });
       } else render(d);
     }).catch(function () {
