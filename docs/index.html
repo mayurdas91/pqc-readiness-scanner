@@ -136,9 +136,8 @@
     background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%) -150% 0 / 60% 100% no-repeat;
     animation: inc-shine 6s ease-in-out infinite 1.2s; }
   .includes h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 14px; color: #1b2240; }
-  .includes .checks { grid-template-columns: repeat(4, 1fr); gap: 18px; margin: 0; font-size: 14.5px; line-height: 1.45; }
-  @media (max-width: 980px) { .includes .checks { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 560px) { .includes .checks { grid-template-columns: 1fr; } }
+  .includes .checks { grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 0; font-size: 14.5px; line-height: 1.45; }
+    @media (max-width: 760px) { .includes .checks { grid-template-columns: 1fr; } }
   @keyframes inc-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
   @keyframes inc-shine { 0% { background-position: -150% 0; } 60%, 100% { background-position: 250% 0; } }
   @media (prefers-reduced-motion: reduce) { .includes, .includes::after { animation: none; } }
@@ -287,7 +286,6 @@
       <h2 id="inc-h">What this free check includes</h2>
       <ul class="checks">
         <li>A Green, Amber or Red security grade.</li>
-        <li>A short explanation to share with partners or staff.</li>
         <li>A ready-to-send fix list for your IT team or web host.</li>
         <li>A printable security report with prioritised fixes</li>
       </ul>
