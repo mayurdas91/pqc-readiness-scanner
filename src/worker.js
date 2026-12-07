@@ -322,7 +322,7 @@ export function cleanHost(v, env) {
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
-async function handleCheck(request, env) {
+async function handleCheck(request, env, ctx) {
   let body;
   try { body = await request.json(); } catch (_) { return json({ error: "Bad request" }, 400); }
   const business = String(body.business || "").replace(/[^\p{L}\p{N} .,&'()-]/gu, "").slice(0, 80).trim();
@@ -341,6 +341,7 @@ async function handleCheck(request, env) {
   const report = await reportJob;
   const graded = results.filter((r) => r.grade !== GREY).map((r) => r.grade);
   const grade = graded.length ? graded.sort((a, b) => RANK[b] - RANK[a])[0] : GREY;
+  if (env.LEADS && ctx && !local) ctx.waitUntil(saveLead(env.LEADS, body, { business, website, portal, grade, report, country: request.cf && request.cf.country }).catch(() => {}));
   return json({ grade, headline: HEADLINES[grade], explainer: EXPLAINER, results,
     fixNote: report ? itNote(business, results, report) : fixNote(business, results),
     business, report, checkedAt: new Date().toISOString() });
@@ -394,12 +395,40 @@ export function itNote(business, results, report) {
   return L.join("\n");
 }
 
+// --- Lead log (Cloudflare D1, binding LEADS) --------------------------------
+// Every scan records the website, business name and the optional email.
+const LEAD_TABLE = `CREATE TABLE IF NOT EXISTS leads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, website TEXT NOT NULL,
+  business TEXT, login_page TEXT, grade TEXT, security_grade TEXT, email TEXT, country TEXT)`;
+
+function cleanEmail(v) {
+  const e = String(v || "").trim().toLowerCase().slice(0, 120);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : "";
+}
+async function saveLead(db, body, x) {
+  await db.prepare(LEAD_TABLE).run();
+  await db.prepare(`INSERT INTO leads (created_at, website, business, login_page, grade, security_grade, email, country)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(
+    new Date().toISOString(), x.website, x.business || null, x.portal || null, x.grade,
+    x.report ? x.report.grade : null, cleanEmail(body.email) || null, x.country || null).run();
+}
+
+// Daily clean-up (cron in wrangler.toml): delete lead records older than 12 months,
+// as promised on docs/data-policy.html.
+async function purgeOldLeads(db) {
+  await db.prepare(LEAD_TABLE).run();
+  await db.prepare("DELETE FROM leads WHERE created_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-12 months')").run();
+}
+
 export default {
-  async fetch(request, env) {
+  async scheduled(event, env, ctx) {
+    if (env.LEADS) ctx.waitUntil(purgeOldLeads(env.LEADS));
+  },
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/check") {
       if (request.method !== "POST") return json({ error: "Use POST" }, 405);
-      try { return await handleCheck(request, env); }
+      try { return await handleCheck(request, env, ctx); }
       catch (_) { return json({ error: "Something went wrong. Please try again." }, 500); }
     }
     return env.ASSETS.fetch(request);

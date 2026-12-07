@@ -9,6 +9,15 @@ directory = "./docs"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
+# Lead log: each scan and the optional email. No database_id, so Wrangler
+# creates the database on the first deploy (automatic resource provisioning).
+[[d1_databases]]
+binding = "LEADS"
+database_name = "quantum-safe-leads"
+
+# Daily at 02:30 UTC: delete lead records older than 12 months (see docs/data-policy.html).
+[triggers]
+crons = ["30 2 * * *"]
 
 # Branch and pull-request preview builds (Cloudflare "Worker Previews").
 [previews]
