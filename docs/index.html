@@ -131,16 +131,11 @@
   .prescan[hidden] { display: none !important; }
   .includes { position: relative; margin-top: 56px; padding: 22px 26px; border-radius: 18px;
     background: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.35); color: #0b1020;
-    backdrop-filter: blur(6px); animation: inc-in .9s ease-out both .2s; }
-  .includes::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%) -150% 0 / 60% 100% no-repeat;
-    animation: inc-shine 6s ease-in-out infinite 1.2s; }
-  .includes h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 14px; color: #1b2240; }
+    backdrop-filter: blur(6px); }
+  .includes h2 { text-align: center; font-size: 15px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 14px; color: #1b2240; }
   .includes .checks { grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 0; font-size: 14.5px; line-height: 1.45; }
     @media (max-width: 760px) { .includes .checks { grid-template-columns: 1fr; } }
-  @keyframes inc-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-  @keyframes inc-shine { 0% { background-position: -150% 0; } 60%, 100% { background-position: 250% 0; } }
-  @media (prefers-reduced-motion: reduce) { .includes, .includes::after { animation: none; } }
+  .includes .checks li { justify-content: center; }
   .note-card { padding: 0; overflow: hidden; }
   .note-card .bar { display: flex; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
   .note-card .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
