@@ -396,30 +396,21 @@ export function itNote(business, results, report) {
 }
 
 // --- Lead log (Cloudflare D1, binding LEADS) --------------------------------
-// Every scan records the website and business name. Email and phone are saved
-// only when the visitor ticks the consent box on the form.
+// Every scan records the website, business name and the optional email.
 const LEAD_TABLE = `CREATE TABLE IF NOT EXISTS leads (
   id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, website TEXT NOT NULL,
-  business TEXT, login_page TEXT, grade TEXT, security_grade TEXT, email TEXT, phone TEXT,
-  consent INTEGER NOT NULL DEFAULT 0, country TEXT)`;
+  business TEXT, login_page TEXT, grade TEXT, security_grade TEXT, email TEXT, country TEXT)`;
 
 function cleanEmail(v) {
   const e = String(v || "").trim().toLowerCase().slice(0, 120);
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : "";
 }
-function cleanPhone(v) {
-  const p = String(v || "").replace(/[^\d+ ()-]/g, "").trim().slice(0, 25);
-  return p.replace(/\D/g, "").length >= 7 ? p : "";
-}
-
 async function saveLead(db, body, x) {
-  const consent = body.consent === true;
   await db.prepare(LEAD_TABLE).run();
-  await db.prepare(`INSERT INTO leads (created_at, website, business, login_page, grade, security_grade, email, phone, consent, country)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
+  await db.prepare(`INSERT INTO leads (created_at, website, business, login_page, grade, security_grade, email, country)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(
     new Date().toISOString(), x.website, x.business || null, x.portal || null, x.grade,
-    x.report ? x.report.grade : null, consent ? cleanEmail(body.email) || null : null,
-    consent ? cleanPhone(body.phone) || null : null, consent ? 1 : 0, x.country || null).run();
+    x.report ? x.report.grade : null, cleanEmail(body.email) || null, x.country || null).run();
 }
 
 export default {
