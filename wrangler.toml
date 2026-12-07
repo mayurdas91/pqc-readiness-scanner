@@ -9,6 +9,11 @@ directory = "./docs"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
+# Lead log: scans and opted-in contact details. No database_id, so Wrangler
+# creates the database on the first deploy (automatic resource provisioning).
+[[d1_databases]]
+binding = "LEADS"
+database_name = "quantum-safe-leads"
 
 # Branch and pull-request preview builds (Cloudflare "Worker Previews").
 [previews]

@@ -64,10 +64,15 @@
   form { display: grid; gap: 14px; }
   label { font-weight: 600; font-size: 14px; display: grid; gap: 6px; }
   label span { font-weight: 400; color: var(--muted); }
-  input[type=text], input[type=email] { font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 11px;
+  .two-in { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .two-in { grid-template-columns: 1fr; } }
+  label.consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 14px; cursor: pointer; }
+  label.consent input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--accent); flex: none; }
+  label.consent span { color: var(--text); }
+  input[type=text], input[type=email], input[type=tel] { font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 11px;
     border: 1px solid var(--line); background: var(--bg); color: var(--text); width: 100%; font-weight: 400;
     transition: border-color .15s, box-shadow .15s; }
-  input[type=text]:focus, input[type=email]:focus { outline: none; border-color: var(--accent);
+  input[type=text]:focus, input[type=email]:focus, input[type=tel]:focus { outline: none; border-color: var(--accent);
     box-shadow: 0 0 0 4px rgba(79,70,229,.15); }
   .check { display: flex; gap: 10px; align-items: center; font-weight: 500; }
   .check input { width: 18px; height: 18px; accent-color: var(--accent); }
@@ -265,9 +270,20 @@
             <input type="text" id="business" placeholder="Your Business Name" maxlength="80"></label>
           <label>Login page <span>(optional: where your clients or patients sign in, e.g. login.example.com)</span>
             <input type="text" id="portal" placeholder="login.example.com"></label>
+          <div class="two-in">
+            <label>Email <span>(optional)</span>
+              <input type="email" id="email" placeholder="you@example.com" autocomplete="email" maxlength="120"></label>
+            <label>Phone <span>(optional)</span>
+              <input type="tel" id="phone" placeholder="Your phone number" autocomplete="tel" maxlength="25"></label>
+          </div>
+          <label class="consent"><input type="checkbox" id="consent">
+            <span>Studio Ra Hu may contact me about my results and its services.</span></label>
           <button type="submit">Check my business</button>
           <p class="small" style="margin:0">Takes about 30 seconds. We only look at what anyone on the internet can see:
             how your site sets up its secure connection, and your domain's public settings.</p>
+          <p class="small privacy" style="margin:0">We keep a record of the website and business name you check. Your email
+            and phone are saved only if you tick the box, and are used only to contact you. To have them deleted, ask us
+            through Studio Ra Hu.</p>
         </form>
         <div id="result" aria-live="polite"></div>
         <p class="powered"><a href="https://studiorahu.vercel.app/?utm_source=quantum-safe-check&amp;utm_medium=referral&amp;utm_campaign=form" target="_blank" rel="noopener">Powered by Studio Ra Hu</a></p>
@@ -533,7 +549,8 @@
     fetch("/api/check", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ business: business, website: $("website").value, portal: $("portal").value })
+      body: JSON.stringify({ business: business, website: $("website").value, portal: $("portal").value,
+        email: $("email").value, phone: $("phone").value, consent: $("consent").checked })
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (d.error) { $("result").innerHTML = '<p class="err">' + esc(d.error) + '</p>'; return; }
       lastNote = d.fixNote || "";
