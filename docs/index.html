@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quantum-Safe Check</title>
-<meta name="description" content="Is your business quantum-safe? A free check of your website and client portal with a full security report and a ready-to-send fix note for your IT person.">
+<title>Quantum-Safe Scan</title>
+<meta name="description" content="Is your business quantum-safe? A free scan of your website and client portal with a full security report and a ready-to-send fix note for your IT person.">
 <meta name="theme-color" content="#0a0f1f">
 <style>
   :root {
@@ -239,7 +239,7 @@
 <div class="hero">
   <div class="wrap">
     <nav class="nav">
-      <a class="brand" href="/"><i></i>Quantum-Safe Check</a>
+      <a class="brand" href="/"><i></i>Quantum-Safe Scan</a>
     </nav>
     <div class="hero-grid">
       <div>
@@ -256,7 +256,7 @@
           to check and upgrade.</p>
       </div>
       <div class="card" id="check">
-        <h2 class="c">Run your free quantum-safety check</h2>
+        <h2 class="c">Run your free quantum-safety scan</h2>
         <p class="sub">Enter your website. Your grade and full security report appear on this page.</p>
         <form id="f">
           <label>Website
@@ -267,7 +267,7 @@
             <input type="text" id="portal" placeholder="login.example.com"></label>
           <label>Email <span>(optional)</span>
             <input type="email" id="email" placeholder="you@example.com" autocomplete="email" maxlength="120"></label>
-          <button type="submit">Check my business</button>
+          <button type="submit">Scan my business</button>
           <p class="small" style="margin:0">Takes about 30 seconds. We only look at what anyone on the internet can see:
             how your site sets up its secure connection, and your domain's public settings.</p>
         </form>
@@ -317,7 +317,7 @@
         largest technology companies are now urging every organisation to adopt it as soon as possible.</p>
       <ul class="timeline">
         <li><b>August 2024</b>NIST publishes the first post-quantum standards, including ML-KEM (FIPS 203), the
-          key exchange this check looks for.</li>
+          key exchange this scan looks for.</li>
         <li><b>June 2026</b>U.S. Executive Order 14412, "Securing the Nation Against Advanced Cryptographic Attacks",
           accelerates the national transition to post-quantum cryptography.</li>
         <li><b>2 December 2026</b>The Office of the National Cyber Director, NSA and CISA state that frontier AI models
@@ -361,8 +361,8 @@
   </div>
 
   <section class="limits-s">
-    <h2 style="font-size:24px">What this check can't see</h2>
-    <p class="small">The check offers your server the same quantum-safe option that current browsers do and
+    <h2 style="font-size:24px">What this scan can't see</h2>
+    <p class="small">The scan offers your server the same quantum-safe option that current browsers do and
       records what it picks. It only looks at what is reachable from the internet. It can't see inside your
       network, your other software, or how your data is stored. Sites served through Cloudflare are recognised
       from their address, since Cloudflare turns quantum-safe encryption on for everyone. Mail servers can't be
@@ -371,7 +371,7 @@
   </section>
 
   <footer>
-    <span>&copy; Quantum-Safe Check &middot; <a href="/data-policy" target="_blank" rel="noopener">Data policy</a></span>
+    <span>&copy; Quantum-Safe Scan &middot; <a href="/data-policy" target="_blank" rel="noopener">Data policy</a></span>
     <span>Powered by <a href="https://studiorahu.vercel.app/?utm_source=quantum-safe-check&amp;utm_medium=referral&amp;utm_campaign=footer"
       target="_blank" rel="noopener">Studio Ra Hu</a><span class="js-coffee" hidden> &middot;
       <a class="js-coffee-link" href="#" target="_blank" rel="noopener">Buy me a pizza</a></span></span>
@@ -392,7 +392,7 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  var LABEL = { GREEN: "Green", AMBER: "Amber", RED: "Red", UNKNOWN: "Couldn't check" };
+  var LABEL = { GREEN: "Green", AMBER: "Amber", RED: "Red", UNKNOWN: "Couldn't scan" };
   var ROLE = { website: "Website", portal: "Login page", mail: "Email" };
   var ITEM = {
     GREEN: "Quantum-safe. Visitors' browsers are using the new encryption.",
@@ -420,7 +420,7 @@
         text = (r.provider ? "Your email is run by " + esc(r.provider) + ". " : "") +
           "Its protection against spoofing is covered in the full report below.";
       } else if (r.grade === "UNKNOWN") {
-        text = "Couldn't check: " + esc(r.error) + ".";
+        text = "Couldn't scan: " + esc(r.error) + ".";
       } else {
         text = ITEM[r.grade];
         if (r.viaCloudflare) text += " (Served through Cloudflare, which turns this on for everyone.)";
@@ -443,7 +443,7 @@
   var SEVS = ["Critical", "High", "Medium", "Low", "Info"];
   var QLABEL = { GREEN: ["Green", "Quantum-safe key exchange in use"], AMBER: ["Amber", "Modern, but not quantum-safe yet"],
     RED: ["Red", "Outdated encryption"], UNKNOWN: ["Not assessed", "Could not be assessed"] };
-  var STCLS = { "Good": "st-ok", "Improve": "st-warn", "Action needed": "st-bad", "Not checked": "st-na" };
+  var STCLS = { "Good": "st-ok", "Improve": "st-warn", "Action needed": "st-bad", "Not scanned": "st-na" };
   var WHEN = { Critical: "Immediately", High: "This week", Medium: "This month", Low: "Next quarter", Info: "When convenient" };
 
   function renderReport(r, business, results) {
@@ -462,9 +462,9 @@
       '<div class="tile"><div class="lbl">Findings by severity</div><div class="counts">' +
       '<div class="High"><b>' + (n.Critical + n.High) + '</b>Critical/High</div><div class="Medium"><b>' + n.Medium +
       '</b>Medium</div><div class="Low"><b>' + n.Low + '</b>Low</div><div class="Info"><b>' + n.Info + '</b>Info</div></div></div></div>';
-    if (results && results.length) h += '<div class="rsec"><h3>Addresses checked</h3><ul class="items" style="margin:0">' +
+    if (results && results.length) h += '<div class="rsec"><h3>Addresses scanned</h3><ul class="items" style="margin:0">' +
       results.map(function (x) {
-        var t = x.grade === "UNKNOWN" ? "Couldn't check: " + esc(x.error) + "." : ITEM[x.grade];
+        var t = x.grade === "UNKNOWN" ? "Couldn't scan: " + esc(x.error) + "." : ITEM[x.grade];
         if (x.viaCloudflare) t += " (Served through Cloudflare, which turns this on for everyone.)";
         if (x.pqSupported && !x.pqDefault) t += " It's installed but switched off by default. A one-line settings change.";
         return '<li><span class="dot ' + x.grade + '"></span><b>' + ROLE[x.role] + '</b> <span class="host">' + esc(x.host) +
@@ -509,14 +509,14 @@
       return '<div class="fixitem"><span class="t">' + (i + 1) + '. ' + esc(x.title) + '</span> <span class="sev ' + x.sev + '">' + x.sev +
         '</span> <span class="small">' + WHEN[x.sev] + '</span><div>' + esc(x.fix) + '</div>' +
         (x.snippet ? '<pre>' + esc(x.snippet) + '</pre>' : '') + '</div>'; }).join("")
-      : '<p>No changes required. Keep certificates auto-renewing and re-check quarterly.</p>') + '</div></div>';
+      : '<p>No changes required. Keep certificates auto-renewing and re-scan quarterly.</p>') + '</div></div>';
     h += '<div class="rsec"><h3>Quantum-readiness roadmap</h3><div class="road">' + r.roadmap.map(function (x) {
       return '<div><b>' + esc(x[0]) + '</b>' + esc(x[1]) + '</div>'; }).join("") + '</div></div>';
     h += '<div class="rsec"><h3>Scope and method</h3><p class="small">External, non-intrusive assessment of ' + esc(r.domain) +
       ' from the public internet using only standard requests: TLS handshakes (abandoned before any data exchange), ' +
       'ordinary HTTPS page requests and public DNS lookups. No login, exploitation or load testing was performed. ' +
       'Internal systems, application code and staff practices are out of scope.' +
-      (r.notChecked.length ? ' <b>Not checked:</b> ' + esc(r.notChecked.join(" ")) : '') +
+      (r.notChecked.length ? ' <b>Not scanned:</b> ' + esc(r.notChecked.join(" ")) : '') +
       ' Benchmarks: NIST SP 800-52 Rev. 2, NIST FIPS 203 (ML-KEM), NIST IR 8547, Mozilla TLS guidelines, ' +
       'RFC 7489 (DMARC), RFC 8461 (MTA-STS), RFC 8996.</p></div>';
     $("report").innerHTML = h;
@@ -528,7 +528,7 @@
   $("f").addEventListener("submit", function (e) {
     e.preventDefault();
     var btn = $("f").querySelector("button[type=submit]");
-    btn.disabled = true; btn.textContent = "Checking...";
+    btn.disabled = true; btn.textContent = "Scanning...";
     $("result").innerHTML = '<p class="small">Running the full assessment. This takes up to 30 seconds, then your report appears below.</p>';
     $("report").hidden = true; $("report").innerHTML = "";
     var business = $("business").value;
@@ -547,8 +547,8 @@
         $("report").scrollIntoView({ behavior: "smooth", block: "start" });
       } else render(d);
     }).catch(function () {
-      $("result").innerHTML = '<p class="err">The check didn\'t go through. Please try again in a moment.</p>';
-    }).finally(function () { btn.disabled = false; btn.textContent = "Check my business"; });
+      $("result").innerHTML = '<p class="err">The scan didn\'t go through. Please try again in a moment.</p>';
+    }).finally(function () { btn.disabled = false; btn.textContent = "Scan my business"; });
   });
 </script>
 </body>

@@ -74,7 +74,7 @@ is listed in the report under "Not checked".
 report (overall grade, scorecard, findings, technical detail, the note for the IT person, prioritised fix plan with ready-to-paste settings,
 roadmap), computed by `src/report.js` on the Worker. Visitors can print it or save it as PDF from the page. A
 Worker can't connect to Cloudflare-hosted sites or to mail servers on port 25, so those parts are listed under
-"Not checked" in the report.
+"Not scanned" in the report.
 
 **Offline PDF (optional):**
 

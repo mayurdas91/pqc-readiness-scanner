@@ -256,7 +256,7 @@ const HEADLINES = {
   GREEN: "You're quantum-safe. Your connections already use the new quantum-resistant encryption.",
   AMBER: "Not yet quantum-safe, but you're close. Your encryption is modern, and turning on the quantum-safe option is usually a small update.",
   RED: "Not quantum-safe, and your encryption is out of date. This needs attention now, regardless of quantum computers.",
-  UNKNOWN: "We couldn't check your sites. See the details below.",
+  UNKNOWN: "We couldn't scan your sites. See the details below.",
 };
 
 const FIX = {
@@ -293,7 +293,7 @@ function fixNote(business, results) {
   const todo = results.filter((r) => r.grade === AMBER || r.grade === RED);
   if (!todo.length) return "";
   const L = [`Subject: Please turn on quantum-safe encryption for ${business || "our sites"}`, "", "Hi,", "",
-    "We ran a security check on our online services. The ones below are not yet using quantum-safe encryption " +
+    "We ran a security scan on our online services. The ones below are not yet using quantum-safe encryption " +
     "(the hybrid post-quantum key exchange X25519MLKEM768 in TLS 1.3, which Chrome, Edge, Firefox and Safari " +
     "already use). Could you please turn it on? Here is what's needed for each:", ""];
   for (const r of todo) {
@@ -360,15 +360,15 @@ export function itNote(business, results, report) {
   const todoHosts = results.filter((r) => r.role === "portal" && (r.grade === AMBER || r.grade === RED));
   const L = [];
   if (!fixes.length && !todoHosts.length) {
-    L.push(`Subject: Security check passed for ${report.domain}`, "", "Hi,", "",
-      `We ran a security check on ${report.domain} for ${who}. Everything passed: overall grade ${report.grade} ` +
+    L.push(`Subject: Security scan passed for ${report.domain}`, "", "Hi,", "",
+      `We ran a security scan on ${report.domain} for ${who}. Everything passed: overall grade ${report.grade} ` +
       `(${report.score}/100), quantum readiness ${pqLabel}. No changes are needed right now.`, "",
       "Please keep certificate renewal automated and let us know before any server or hosting changes, " +
-      "so we can re-run the check afterwards.", "", "Thanks!");
+      "so we can re-run the scan afterwards.", "", "Thanks!");
     return L.join("\n");
   }
   L.push(`Subject: Security fixes needed for ${report.domain}`, "", "Hi,", "",
-    `We ran a security check on ${report.domain} for ${who}. It scored grade ${report.grade} (${report.score}/100), ` +
+    `We ran a security scan on ${report.domain} for ${who}. It scored grade ${report.grade} (${report.score}/100), ` +
     `with quantum readiness ${pqLabel}${site.software ? `. The site appears to run on: ${site.software}` : ""}.`, "",
     "Could you please make the following changes, in this order:", "");
   let n = 0;
@@ -391,7 +391,7 @@ export function itNote(business, results, report) {
     L.push(indent(`Found ${r.tlsVersion || "unknown"}, key exchange ${r.group || "classic"}. Please enable the hybrid ` +
       "post-quantum key exchange X25519MLKEM768 in TLS 1.3, as for the website.", 3), "");
   }
-  L.push("Please let us know when this is done, so we can re-run the check and confirm.", "", "Thanks!");
+  L.push("Please let us know when this is done, so we can re-run the scan and confirm.", "", "Thanks!");
   return L.join("\n");
 }
 
