@@ -519,7 +519,7 @@ export async function fullReport(domain, pqPromise) {
     "Web security": "headers", "Email security": "spf", "DNS integrity": "caa", "Information disclosure": "headers" };
   const scorecard = AREAS.map((area) => {
     const fs = findings.filter((f) => f.area === area && f.sev !== "Info");
-    let status = has[area] in ctx.facts ? "Good" : "Not checked";
+    let status = has[area] in ctx.facts ? "Good" : "Not scanned";
     if (fs.length) status = fs.some((f) => f.sev === "Critical" || f.sev === "High") ? "Action needed" : "Improve";
     return { area, status, looked: LOOKED[area] };
   });
