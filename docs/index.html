@@ -100,7 +100,7 @@
   .dot.GREEN { background: var(--green); } .dot.AMBER { background: var(--amber); } .dot.RED { background: var(--red); }
   .host { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; word-break: break-all; }
   pre { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
-    overflow-x: auto; font-size: 13.5px; white-space: pre-wrap; margin: 0; }
+    overflow-x: auto; font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 
   /* Sections */
   section { padding: 76px 0 0; }
@@ -185,7 +185,8 @@
   .rsec p { margin: 0; }
   table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   th { text-align: left; color: var(--muted); font-weight: 600; font-size: 13px; padding: 8px; border-bottom: 1px solid var(--line); }
-  td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+  .rsec, .two > *, .fixitem { min-width: 0; }
   .tbl { overflow-x: auto; }
   .sev { display: inline-block; min-width: 64px; text-align: center; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 700; color: #fff; }
   .Critical { background: #7f1d1d; } .High { background: #d93025; } .Medium { background: #c27400; } .Low { background: #4f6b8a; } .Info { background: #8a96a3; }
@@ -233,6 +234,34 @@
     display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   footer a { font-weight: 600; }
   footer [hidden] { display: none; }
+
+  /* Phones: scan form straight after the headline, and a report that fits the screen width */
+  @media (max-width: 880px) {
+    .hero { padding-bottom: 56px; }
+    .hero-grid { gap: 0; margin-top: 28px; }
+    .hero-copy { display: contents; }
+    .hero-grid h1 { order: 1; margin-top: 0; }
+    .hero-grid #check { order: 2; margin: 4px 0 30px; }
+    .hero-copy > p { order: 3; }
+    .includes { margin-top: 36px; }
+  }
+  @media (max-width: 640px) {
+    .card { padding: 20px; }
+    .rsec { padding: 18px 16px; }
+    .rhead { padding: 20px; }
+    .rhead .meta { text-align: left; }
+    .studio { padding: 28px 22px; }
+    .stk tr.hd { display: none; }
+    .stk tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .stk td { display: block; padding: 0; border: 0; flex: 1 1 100%; }
+    .stk td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .stk td.in { flex: none; } .stk td.a { font-weight: 700; }
+    .stk td.n::before { content: "#"; }
+    .stk td.n { order: 1; font-weight: 700; } .stk td.sv { order: 2; } .stk td.ti { order: 3; }
+    .stk td.ar { order: 4; } .stk td.ev { order: 5; }
+    .stk td.empty { flex-basis: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -242,7 +271,7 @@
       <a class="brand" href="/"><i></i>Quantum-Safe Scan</a>
     </nav>
     <div class="hero-grid">
-      <div>
+      <div class="hero-copy">
         <h1>Is your business <em>quantum-safe?</em></h1>
         <p class="lead">The encryption protecting your website and client data is facing a new challenge. Advances in
           AI-assisted research and the eventual arrival of powerful quantum computers are accelerating the need to replace
@@ -470,14 +499,15 @@
         return '<li><span class="dot ' + x.grade + '"></span><b>' + ROLE[x.role] + '</b> <span class="host">' + esc(x.host) +
           '</span> &middot; ' + LABEL[x.grade] + '<br>' + t + '</li>'; }).join("") + '</ul></div>';
     h += '<div class="rsec"><h3>Executive summary</h3><p>' + esc(r.summary) + '</p></div>';
-    h += '<div class="rsec"><h3>Scorecard</h3><div class="tbl"><table><tr><th>Area</th><th>Status</th><th>What we looked at</th></tr>' +
-      r.scorecard.map(function (x) { return '<tr><td>' + esc(x.area) + '</td><td class="' + STCLS[x.status] + '">' + esc(x.status) +
+    h += '<div class="rsec"><h3>Scorecard</h3><div class="tbl"><table class="stk"><tr class="hd"><th>Area</th><th>Status</th><th>What we looked at</th></tr>' +
+      r.scorecard.map(function (x) { return '<tr><td class="in a">' + esc(x.area) + '</td><td class="in ' + STCLS[x.status] + '">' + esc(x.status) +
         '</td><td>' + esc(x.looked) + '</td></tr>'; }).join("") + '</table></div></div>';
-    h += '<div class="rsec"><h3>Findings</h3><div class="tbl"><table><tr><th>#</th><th>Severity</th><th>Area</th><th>Finding</th><th>Evidence</th></tr>' +
+    h += '<div class="rsec"><h3>Findings</h3><div class="tbl"><table class="stk"><tr class="hd"><th>#</th><th>Severity</th><th>Area</th><th>Finding</th><th>Evidence</th></tr>' +
       (r.findings.length ? r.findings.map(function (x, i) {
-        return '<tr><td>' + (i + 1) + '</td><td><span class="sev ' + x.sev + '">' + x.sev + '</span></td><td>' + esc(x.area) +
-          '</td><td><b>' + esc(x.title) + '</b></td><td>' + esc(x.evidence) + '</td></tr>'; }).join("")
-        : '<tr><td colspan="5">No issues found.</td></tr>') + '</table></div></div>';
+        return '<tr><td class="in n">' + (i + 1) + '</td><td class="in sv"><span class="sev ' + x.sev + '">' + x.sev + '</span></td>' +
+          '<td class="ar" data-label="Area">' + esc(x.area) + '</td><td class="ti"><b>' + esc(x.title) + '</b></td>' +
+          '<td class="ev" data-label="Evidence">' + esc(x.evidence) + '</td></tr>'; }).join("")
+        : '<tr><td class="empty" colspan="5">No issues found.</td></tr>') + '</table></div></div>';
     var on = function (k) { return k + " " + (v[k] ? "on" : "off"); };
     var kv = function (rows) { return rows.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td></tr>'; }).join(""); };
     h += '<div class="rsec"><h3>Technical detail</h3><div class="two"><div class="tbl"><table class="kv">' + kv([
